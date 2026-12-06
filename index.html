@@ -4569,11 +4569,13 @@ function renderSupportState(){
   }else if(st==='pending'){
     box.innerHTML='<div class="tip-card" style="margin:0"><span class="tic">⏳</span><div><h3>حالتك: بانتظار التأكيد</h3><p>طلب دعمك اتسجل ووصل لصاحب التطبيق — أول ما يأكده هتبقى «داعم» فورًا وتظهر شارتك.</p></div></div>';
   }else{
-    box.innerHTML='<p style="margin:0 0 10px">حوّلت الـ ١٠٠ جنيه على <b>magdygaper22</b>؟ عشان طلب دعمك يتسجل ويتأكد، اكتب اسمك ورقم العملية (Transaction Reference) اللي ظهر في إيصال إنستا باي بعد التحويل — صاحب التطبيق هيطابق الرقم ده مع حساب إنستا باي بتاعه قبل التأكيد، فمن غيره الطلب مش هيتسجل:</p>'
+    var waReceiptHref='https://wa.me/201121214549?text='+encodeURIComponent('أنا دعمت التطبيق بـ 100 جنيه، ودي صورة إيصال التحويل');
+    box.innerHTML='<p style="margin:0 0 10px">حوّلت الـ ١٠٠ جنيه على <b>magdygaper22</b>؟ اكتب اسمك ودوس «تم الدفع» وطلب دعمك هيتسجل على طول. رقم العملية من إنستا باي <b>اختياري</b> — لو كتبته أهلاً وسهلاً، ولو لأ ابعت صورة الإيصال (سكرين شوت) على واتساب من الزرار اللي تحت:</p>'
       +'<div class="plan-form">'
       +'<div><label for="paidName">اسمك (اللي حوّلت بيه)</label><input id="paidName" type="text" autocomplete="name"></div>'
-      +'<div><label for="paidRef">رقم العملية من إنستا باي (Transaction Reference)</label><input id="paidRef" type="text" dir="ltr" style="text-align:left" placeholder="مثال: 123456789012" autocomplete="off"></div>'
+      +'<div><label for="paidRef">رقم العملية من إنستا باي (اختياري)</label><input id="paidRef" type="text" dir="ltr" style="text-align:left" placeholder="مثال: 123456789012" autocomplete="off"></div>'
       +'<button type="button" class="btn btn-g" id="paidBtn" style="width:100%">✅ تم الدفع — سجّل طلب الدعم</button>'
+      +'<a class="btn" href="'+waReceiptHref+'" target="_blank" rel="noopener" style="width:100%;background:#25D366;color:#fff"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.7l.5-.6c.1-.2.1-.4 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.2-.2 3.9a11.6 11.6 0 0 0 4.5 4.2c1.7.8 2.4.9 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.5-.3Z"/></svg>ابعت صورة الإيصال على واتساب</a>'
       +'</div>';
     var nameInput=document.getElementById('paidName');
     if(nameInput) nameInput.value=displayNameOf(currentUser)||'';
@@ -4583,7 +4585,6 @@ function renderSupportState(){
       var payerName=(document.getElementById('paidName').value||'').trim();
       var txnRef=(document.getElementById('paidRef').value||'').trim();
       if(!payerName){ toast('اكتب اسمك الأول عشان نسجل طلب الدعم.'); return; }
-      if(!txnRef){ toast('لازم تكتب رقم العملية من إنستا باي — من غيره مش هنقدر نتأكد إن الدفع وصل فعلًا.'); return; }
       pb.disabled=true;
       var req={
         uid:currentUser.uid,
