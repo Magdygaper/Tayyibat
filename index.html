@@ -430,6 +430,14 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 16px 4
 .perk-row:last-child{border-bottom:0}
 .perk-row .pk{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:var(--mint);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:900}
 .exp-tag{display:inline-block;background:var(--amberbg);color:var(--amber);border-radius:999px;padding:2px 11px;font-size:.76rem;font-weight:800}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:640px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+.stat-box{background:var(--mint);border-radius:14px;padding:16px 10px 12px;text-align:center}
+.stat-box b{display:block;font-family:'Cairo';font-size:2rem;line-height:1.15;color:var(--green)}
+.stat-box span{display:block;font-size:.88rem;font-weight:700;margin-top:2px}
+.stat-chip{display:inline-block;border-radius:999px;padding:1px 11px;font-size:.76rem;font-weight:800;background:var(--mint);color:var(--green);white-space:nowrap}
+.stat-chip.sup{background:var(--gold);color:#fff}
+.stat-chip.pen{background:var(--amberbg);color:var(--amber)}
 .video-modal-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000;display:block}
 
 /* ====== حجم الخط وإمكانية القراءة لكبار السن ====== */
@@ -1138,6 +1146,39 @@ main{padding-bottom:128px}
   </div>
 </section>
 
+<!-- ================= PRIVACY — الخصوصية والبيانات ================= -->
+<section class="view" id="view-privacy">
+  <h2 class="sec-title">الخصوصية والبيانات</h2>
+  <div class="card">
+    <h2>إيه اللي بيتخزن عنك؟</h2>
+    <p style="margin:0 0 8px">• <b>لو سجّلت دخول:</b> اسمك، إيميلك، وصورتك لو رفعتها. الباسورد مش بيتخزن عندنا – بيتحفظ مشفّر عند خدمة تسجيل الدخول.</p>
+    <p style="margin:0 0 8px">• <b>لو دخلت بحساب جوجل:</b> الاسم والإيميل والصورة اللي جوجل بيبعتها، وبس.</p>
+    <p style="margin:0 0 8px">• <b>اللي بتكتبه إنت:</b> بوستات الوجبات، التصويتات، التعليقات، تقييمات الالتزام، والنظام المخصص (السن والحالة).</p>
+    <p style="margin:0">• <b>من غير حساب:</b> الاختيارات البسيطة زي حجم الخط بتتحفظ على جهازك بس — ومفيش أي تتبّع للزوار اللي من غير حساب: مش بنعرف مين دخل ولا اتصفّح إيه.</p>
+  </div>
+  <div class="card">
+    <h2>مين بيشوف إيه؟</h2>
+    <p style="margin:0 0 8px">• <b>البوستات والتعليقات والتصويتات:</b> أي حد يدخل التطبيق – مسجّل أو زائر – بيشوفها. متكتبش فيها حاجة خاصة.</p>
+    <p style="margin:0 0 8px">• <b>تقييماتك ونظامك المخصص:</b> بتظهرلك إنت بس في حسابك.</p>
+    <p style="margin:0 0 8px">• <b>قائمة الحسابات المسجّلة:</b> صاحب التطبيق بس هو اللي بيشوفها (الاسم والإيميل وحالة الدعم)، عشان يتابع التطبيق ويأكّد طلبات الدعم — ومحدش غيره يقدر يشوفها.</p>
+    <p style="margin:0 0 8px">• <b>رسايل «تواصل معنا»:</b> بتوصل لصاحب التطبيق بس.</p>
+    <p style="margin:0">• مفيش بيع ولا مشاركة لبياناتك مع أي طرف تاني للإعلانات.</p>
+  </div>
+  <div class="card">
+    <h2>إزاي تمسح بياناتك؟</h2>
+    <p style="margin:0 0 12px">ابعت لنا من صفحة «تواصل معنا» كلمة «امسح بياناتي» من نفس الإيميل اللي سجّلت بيه، وهنمسح حسابك وبوستاتك وتقييماتك. تقدر تمسح بوست أو تقييم بنفسك من التطبيق في أي وقت.</p>
+    <button type="button" class="btn btn-g" data-goto="contact">افتح «تواصل معنا»</button>
+  </div>
+  <div class="card">
+    <h2>الدعم (١٠٠ جنيه مرة واحدة)</h2>
+    <p style="margin:0">الدعم اختياري ومرة واحدة، وبيفتح جدول وجبات مخصص لمدة ٢١ يوم (فطار وغدا وعشا كل يوم) مع متابعة التزام يومية. مش اشتراك متكرر ومش بيتجدد لوحده، ومش بيشتري نصيحة طبية. الدفع بيتم عبر إنستا باي على العنوان اللي في صفحة «الدعم».</p>
+  </div>
+  <div class="card">
+    <h2>ملاحظات مهمة</h2>
+    <p style="margin:0">التطبيق توثيق لنظام غذائي، مش تشخيص ولا علاج. لو لقيت صنف متصنّف غلط، بلّغنا من «تواصل معنا» وهنراجعه ونصحّحه.</p>
+  </div>
+</section>
+
 <!-- ================= ACCOUNT ================= -->
 <section class="view" id="view-account">
   <h2 class="sec-title">الإعدادات</h2>
@@ -1190,6 +1231,28 @@ main{padding-bottom:128px}
     </div>
   </div>
 
+  <!-- إحصائيات التطبيق — لصاحب التطبيق بس، بتظهر من renderAdminStats() لحساب المالك فقط -->
+  <div id="adminStats" style="display:none">
+    <div class="card">
+      <h2>إحصائيات التطبيق (لصاحب التطبيق)</h2>
+      <div class="stats-grid">
+        <div class="stat-box"><b id="statAccounts">…</b><span>الحسابات المسجّلة</span></div>
+        <div class="stat-box"><b id="statSupporters">…</b><span>الداعمون</span></div>
+        <div class="stat-box"><b id="statPending">…</b><span>طلبات دعم بانتظار التأكيد</span></div>
+        <div class="stat-box"><b id="statMessages">…</b><span>رسائل «تواصل معنا»</span></div>
+      </div>
+      <p class="small muted" id="statNote" style="margin:10px 0 0" role="status"></p>
+    </div>
+    <div class="card">
+      <h2>الحسابات المسجّلة <span class="cnt" id="adminUsersCount" style="background:var(--gold);color:#fff;border-radius:999px;padding:1px 12px;font-size:.85rem"></span></h2>
+      <div id="adminUsersList"></div>
+    </div>
+    <div class="card">
+      <h2>الداعمون <span class="cnt" id="adminSupportersCount" style="background:var(--gold);color:#fff;border-radius:999px;padding:1px 12px;font-size:.85rem"></span></h2>
+      <div id="adminSupportersList"></div>
+    </div>
+  </div>
+
   <div class="card fontsize-card">
     <h2>حجم الخط</h2>
     <p class="muted" style="margin:0">اختار حجم الخط اللي يريّح عينك في القراءة. الاختيار بيتحفظ على جهازك وبيتطبق على التطبيق كله — والافتراضي هو «كبير».</p>
@@ -1238,6 +1301,14 @@ main{padding-bottom:128px}
       <span class="sic" style="background:#12a37c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.6"/></svg></span>
       <div style="flex:1"><b>تواصل معنا</b><div class="small muted">واتساب أو إيميل أو رسالة من جوه التطبيق — بنرد عليك في أقرب وقت.</div></div>
       <button type="button" class="btn btn-soft" data-goto="contact">افتح</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="set-row" style="border-bottom:0;padding:2px">
+      <span class="sic" style="background:#5b5bd6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+      <div style="flex:1"><b>الخصوصية والبيانات</b><div class="small muted">إيه اللي بيتخزن عنك، ومين بيشوف إيه، وإزاي تمسح بياناتك.</div></div>
+      <button type="button" class="btn btn-soft" data-goto="privacy">افتح</button>
     </div>
   </div>
 
@@ -1312,7 +1383,7 @@ var INSTAPAY_PACKAGE = 'com.egyptianbanks.instapay';
 var INSTAPAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.egyptianbanks.instapay';
 
 /* ================= NAVIGATION ================= */
-var VIEWS=['home','library','foods','fasting','meals','social','eval','videos','account','stories','plan','support','chat','contact'];
+var VIEWS=['home','library','foods','fasting','meals','social','eval','videos','account','stories','plan','support','chat','contact','privacy'];
 var NAVMAP={home:'home',library:'library',meals:'meals',social:'social',account:'account',chat:'chat'};
 function go(view,seg){
   VIEWS.forEach(function(v){document.getElementById('view-'+v).classList.toggle('active',v===view);});
@@ -1742,11 +1813,18 @@ function initFirebase(){
     currentUser=user||null;
     applyAuthUI();
     if(user){
-      /* upsert the user profile doc */
-      FB.db.collection('users').doc(user.uid).set({
-        name: displayNameOf(user), email: user.email||'',
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      },{merge:true}).catch(function(){});
+      /* upsert the user profile doc — and stamp createdAt once, the first
+         time the doc is seen without it, so the owner stats can show the
+         real registration date and sort accounts by newest */
+      var uref=FB.db.collection('users').doc(user.uid);
+      uref.get().then(function(doc){
+        var udata={
+          name: displayNameOf(user), email: user.email||'',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if(!doc.exists||!(doc.data()||{}).createdAt){ udata.createdAt=firebase.firestore.FieldValue.serverTimestamp(); }
+        return uref.set(udata,{merge:true});
+      }).catch(function(){});
       startEvalListener(user.uid);
       startUserDocListener(user.uid);
       toast('أهلاً بيك، '+displayNameOf(user)+' 🌿');
@@ -4620,6 +4698,7 @@ function renderSupportState(){
   box.querySelectorAll('[data-goto]').forEach(function(b){ b.addEventListener('click',function(){ go(b.dataset.goto); }); });
   renderAdminSupport();
   if(typeof renderAdminContact==='function') renderAdminContact();
+  if(typeof renderAdminStats==='function') renderAdminStats();
 }
 function renderAdminSupport(){
   var card=document.getElementById('adminSupportCard'); if(!card)return;
@@ -4756,6 +4835,83 @@ function renderAdminContact(){
   }).catch(function(){ list.innerHTML='<p class="empty-note">تعذّر تحميل الرسائل.</p>'; });
 }
 renderAdminContact();
+
+/* ================= STATS — إحصائيات (لصاحب التطبيق بس) ================= */
+function renderAdminStats(){
+  var wrap=document.getElementById('adminStats'); if(!wrap)return;
+  /* Owner-only: the whole stats section exists exclusively for the app owner's account */
+  var isOwner=!!(currentUser&&currentUser.email&&OWNER_EMAIL&&currentUser.email.toLowerCase()===OWNER_EMAIL.toLowerCase());
+  wrap.style.display=isOwner?'':'none';
+  wrap.setAttribute('aria-hidden',isOwner?'false':'true');
+  if(!isOwner){
+    ['adminUsersList','adminSupportersList'].forEach(function(id){ var el=document.getElementById(id); if(el) el.innerHTML=''; });
+    ['adminUsersCount','adminSupportersCount'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent=''; });
+    return;
+  }
+  if(!FB.ok)return;
+  function tsOf(t){ return t&&t.toMillis?t.toMillis():0; }
+  function dateOf(t){ return t&&t.toDate?t.toDate().toLocaleDateString('ar-EG'):''; }
+  function setNum(id,v){ var el=document.getElementById(id); if(el) el.textContent=(v===null||v===undefined)?'…':arNum(v); }
+  var note=document.getElementById('statNote');
+  /* registered accounts + supporters — from the existing «users» collection */
+  FB.db.collection('users').get().then(function(snap){
+    var users=[];
+    snap.forEach(function(doc){
+      var d=doc.data()||{};
+      users.push({
+        name:d.name||'', email:d.email||'', status:d.supportStatus||'',
+        regTs:tsOf(d.createdAt)||tsOf(d.updatedAt),
+        regDate:dateOf(d.createdAt)||dateOf(d.updatedAt),
+        supTs:tsOf(d.supportConfirmedAt),
+        supDate:dateOf(d.supportConfirmedAt)
+      });
+    });
+    users.sort(function(a,b){ return (b.regTs||0)-(a.regTs||0); });
+    setNum('statAccounts',users.length);
+    var sups=users.filter(function(u){ return u.status==='supporter'; });
+    setNum('statSupporters',sups.length);
+    var uc=document.getElementById('adminUsersCount'); if(uc) uc.textContent=users.length?arNum(users.length):'';
+    var sc=document.getElementById('adminSupportersCount'); if(sc) sc.textContent=sups.length?arNum(sups.length):'';
+    var ul=document.getElementById('adminUsersList');
+    if(!users.length){ ul.innerHTML='<p class="empty-note">مفيش حسابات مسجّلة لسه.</p>'; }
+    else{
+      ul.innerHTML='';
+      users.forEach(function(u){
+        var chip=u.status==='supporter'
+          ? '<span class="stat-chip sup">⭐ داعم</span>'
+          : (u.status==='pending' ? '<span class="stat-chip pen">⏳ بانتظار التأكيد</span>' : '<span class="stat-chip">عادي</span>');
+        var row=document.createElement('div'); row.className='set-row';
+        row.innerHTML='<div style="flex:1;min-width:0"><b>'+escHtml(u.name||'مستخدم')+'</b> '+chip
+          +'<div class="small muted"><span dir="ltr" style="unicode-bidi:embed">'+escHtml(u.email||'')+'</span>'
+          +(u.regDate?' · سجّل في '+escHtml(u.regDate):'')+'</div></div>';
+        ul.appendChild(row);
+      });
+    }
+    var sl=document.getElementById('adminSupportersList');
+    if(!sups.length){ sl.innerHTML='<p class="empty-note">مفيش داعمين لسه.</p>'; }
+    else{
+      sups.sort(function(a,b){ return (b.supTs||0)-(a.supTs||0); });
+      sl.innerHTML='';
+      sups.forEach(function(u){
+        var row=document.createElement('div'); row.className='set-row';
+        row.innerHTML='<div style="flex:1;min-width:0"><b>'+escHtml(u.name||'مستخدم')+'</b> <span class="stat-chip sup">⭐ داعم</span>'
+          +'<div class="small muted"><span dir="ltr" style="unicode-bidi:embed">'+escHtml(u.email||'')+'</span>'
+          +(u.supDate?' · داعم من '+escHtml(u.supDate):'')+'</div></div>';
+        sl.appendChild(row);
+      });
+    }
+    if(note) note.textContent='';
+  }).catch(function(){ if(note) note.textContent='تعذّر تحميل إحصائيات الحسابات — راجع اتصالك وحاول تاني.'; });
+  /* support requests still waiting for confirmation */
+  FB.db.collection('supportRequests').where('status','==','بانتظار التأكيد').get().then(function(snap){
+    setNum('statPending',snap.size);
+  }).catch(function(){ setNum('statPending',null); });
+  /* «تواصل معنا» messages */
+  FB.db.collection('contactMessages').get().then(function(snap){
+    setNum('statMessages',snap.size);
+  }).catch(function(){ setNum('statMessages',null); });
+}
+renderAdminStats();
 
 /* ================= CHAT MIC — voice input (Web Speech API) ================= */
 (function(){
