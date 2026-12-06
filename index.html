@@ -129,6 +129,10 @@ main{padding-bottom:118px}
 .install .steps.show{display:block}
 .install ol{margin:6px 0 0;padding-inline-start:20px}
 
+/* intro card — same dashed frame as the install card */
+.intro-frame{border:2px dashed var(--green2);box-shadow:none}
+.intro-frame p:last-child{margin-bottom:0}
+
 /* ---------- library ---------- */
 .lib-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
 @media(max-width:640px){.lib-grid{grid-template-columns:1fr 1fr;gap:10px}}
@@ -616,6 +620,7 @@ main{padding-bottom:128px}
   .hero p{line-height:1.65}
   .hero .cta{margin-top:9px;gap:8px}
   .install{margin:8px 0;padding:12px 14px;gap:10px}
+  .intro-frame{margin:8px 0;padding:14px 16px}
   .install img{width:48px;height:48px}
   .install h3{font-size:1.08rem}
   .install p{line-height:1.6;margin-bottom:7px}
@@ -650,7 +655,7 @@ main{padding-bottom:128px}
     </div>
   </div>
 
-  <div class="card">
+  <div class="card intro-frame">
     <h2>إيه هو التطبيق ده؟</h2>
     <p>«الطيبات» بيجمع نظام د. ضياء العوضي الغذائي في مكان واحد – القواعد، الصيام، المسموح والممنوع، ووجبات اليوم – عشان أي حد في البيت يلاقي المعلومة بسرعة.</p>
     <p class="muted">كل اللي في التطبيق توثيق لكلام د. ضياء العوضي زي ما شرحه في فيديوهاته ولقاءاته، مش رأي التطبيق ولا فتوى طبية. التطبيق مجاني، والدعم اختياري.</p>
@@ -749,9 +754,6 @@ main{padding-bottom:128px}
     <div class="rules" id="goldenRules"></div>
   </div>
 
-  <div class="disclaimer">
-    <b>تنبيه مهم:</b> التطبيق ده بيجمع وبيوثّق كلام د. ضياء العوضي عن نظام الطيّبات زي ما شرحه، وهو مش تشخيص ولا علاج ولا بديل عن الطبيب. أي دواء بتاخده ما يتوقفش ولا يتغيّر إلا بأمر طبيبك — وده مهم جدًا لمرضى السكري والضغط والقلب، وفي الحمل والرضاعة والأطفال.
-  </div>
   <footer>تطبيق الطيّبات — توثيق لنظام د. ضياء العوضي الغذائي كما شرحه في فيديوهاته ولقاءاته.</footer>
 </section>
 
