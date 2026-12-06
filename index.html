@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-fontsize="large">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var v=localStorage.getItem('tayyibat_fontsize');if(v==='normal'||v==='large'||v==='xlarge'){document.documentElement.setAttribute('data-fontsize',v);}else{document.documentElement.setAttribute('data-fontsize','large');}}catch(e){document.documentElement.setAttribute('data-fontsize','large');}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e7a5f">
@@ -41,10 +42,10 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tajawal',system-ui,sans-serif;font-size:16px;line-height:1.65;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tajawal',system-ui,sans-serif;font-size:1rem;line-height:1.8;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.hd{font-family:'Cairo','Tajawal',sans-serif}
 button{font-family:inherit;cursor:pointer}
-button,[role="button"],select,input,textarea,summary,a.btn{min-height:2.25rem}
+button,[role="button"],select,input,textarea,summary,a.btn{min-height:2.75rem}
 img{display:block;max-width:100%}
 .wrap{max-width:1060px;margin:0 auto;padding:0 16px}
 main{padding-bottom:118px}
@@ -400,6 +401,195 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 16px 4
 .perk-row .pk{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:var(--mint);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:900}
 .exp-tag{display:inline-block;background:var(--amberbg);color:var(--amber);border-radius:999px;padding:2px 11px;font-size:.76rem;font-weight:800}
 .video-modal-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000;display:block}
+
+/* ====== حجم الخط وإمكانية القراءة لكبار السن ====== */
+html[data-fontsize="normal"]{font-size:16px}
+html[data-fontsize="large"]{font-size:18.5px}
+html[data-fontsize="xlarge"]{font-size:21px}
+html[data-fontsize="normal"] body{line-height:1.7}
+html[data-fontsize="large"] body{line-height:1.85}
+html[data-fontsize="xlarge"] body{line-height:1.95}
+html[data-fontsize="xlarge"] .wrap{padding:0 14px}
+
+/* عناوين وبطاقات أكبر */
+.appbar{padding:16px 0 18px}
+.appbar h1{font-size:1.55rem;line-height:1.3}
+.appbar p{font-size:1rem;line-height:1.6}
+.appbar .hijri{font-size:.92rem;padding:6px 14px;line-height:1.5}
+.appbar .hijri b{font-size:1.1rem}
+.card{padding:20px 18px;margin:16px 0}
+.card h2{font-size:1.35rem;line-height:1.45;margin-bottom:12px}
+.sec-title{font-size:1.45rem;line-height:1.4;margin:26px 0 8px}
+.small{font-size:.95rem;line-height:1.7}
+.muted{line-height:1.7}
+.hero{padding:22px 20px}
+.hero h2{font-size:1.6rem;line-height:1.4}
+.hero p{font-size:1.08rem;line-height:1.8}
+.btn{padding:12px 20px;font-size:1.05rem;line-height:1.5;border-radius:14px;min-height:3.1rem}
+.rule-row{padding:14px 2px;gap:14px}
+.rule-row b{font-size:1.12rem;line-height:1.6}
+.rule-row .ric{width:46px;height:46px;flex-basis:46px}
+.rule-row .chk,.fast-item .chk{width:30px;height:30px;flex-basis:30px;font-size:1rem}
+.fast-card{padding:22px 20px}
+.fast-card h2{font-size:1.45rem}
+.fast-card .big{font-size:1.75rem;line-height:1.4}
+.count .cell{min-width:70px;padding:10px 6px}
+.count .cell b{font-size:1.6rem}
+.count .cell span{font-size:.88rem}
+.tip-card{padding:18px}
+.tip-card h3{font-size:1.2rem}
+.tip-card p{font-size:1.05rem;line-height:1.85}
+.quick{gap:12px}
+.quick button{padding:16px 6px 12px;font-size:1rem;line-height:1.45;gap:9px}
+.quick .qic{width:50px;height:50px}
+@media(max-width:560px){.quick button{font-size:.92rem;padding:14px 2px 11px}}
+.install{padding:20px}
+.install h3{font-size:1.2rem}
+.lib-card{padding:20px 18px}
+.lib-card h3{font-size:1.25rem;line-height:1.5}
+.lib-card p{font-size:1.02rem;line-height:1.75}
+.search-box input{padding:14px 48px 14px 16px;font-size:1.08rem}
+.seg{padding:5px}
+.seg button{padding:12px 6px;font-size:1.08rem}
+.cat-chips{gap:10px}
+.cat-chips button{padding:9px 18px;font-size:1rem}
+.cat-head{font-size:1.2rem;margin:22px 0 10px}
+.cat-head .cnt{font-size:.95rem;padding:2px 14px}
+.food-row{padding:13px 14px;gap:14px}
+.food-row img,.food-row .ph{width:64px;height:64px;flex-basis:64px}
+.food-row b{font-size:1.15rem;line-height:1.5}
+.food-row span{font-size:.98rem;line-height:1.65}
+.food-row .st{width:34px;height:34px;flex-basis:34px;font-size:1.05rem}
+.food-detail{font-size:1.05rem;line-height:1.85;padding:6px 18px 16px}
+.checker{padding:20px 18px}
+.checker input{padding:12px 16px;font-size:1.08rem}
+.quick-foods button{padding:8px 16px;font-size:1rem}
+.checker-result{padding:16px 18px}
+.checker-result .st{font-size:1.2rem}
+.checker-result p{font-size:1.05rem;line-height:1.8}
+.rule-card{padding:16px 18px;gap:16px}
+.rule-card .num{width:44px;height:44px;flex-basis:44px;font-size:1.1rem}
+.rule-card b{font-size:1.12rem;line-height:1.6}
+.post .p-head{padding:14px 18px 10px}
+.post .p-head span{font-size:.92rem}
+.badge{font-size:.9rem;padding:4px 14px}
+.post .p-items{font-size:1.1rem;line-height:2;padding:4px 18px 10px}
+.post .p-actions button{font-size:1.02rem;padding:10px 14px}
+.post .counts{font-size:.97rem}
+.comment .c-body b{font-size:1.02rem}
+.comment .c-body p{font-size:1.05rem;line-height:1.8}
+.comment .c-like{font-size:.92rem}
+.c-form input{padding:11px 18px;font-size:1.05rem}
+.c-form button{padding:11px 20px;font-size:1.02rem}
+.new-post textarea{font-size:1.08rem;line-height:1.8;padding:12px 14px}
+.eval-tabs button{padding:12px;font-size:1.1rem}
+.cal .d{font-size:1.08rem}
+.legend{font-size:.97rem}
+.rate-row button{padding:12px 6px;font-size:1.05rem}
+.chart-box{padding:18px}
+.chart-box h3{font-size:1.2rem}
+.fast-item{padding:16px 18px}
+.fast-item span{font-size:1rem;line-height:1.65}
+.video-body{padding:14px 18px 18px}
+.video-body h3{font-size:1.12rem;line-height:1.7}
+.watch{font-size:1.02rem}
+.video-thumb .vbadge{font-size:.9rem;padding:3px 14px}
+.profile h3{font-size:1.3rem}
+.profile p{font-size:1.02rem;line-height:1.7}
+.set-row{padding:16px 2px;gap:14px}
+.set-row b{font-size:1.1rem;line-height:1.55}
+.set-row .sic{width:48px;height:48px;flex-basis:48px}
+.switch{width:58px;height:34px;flex-basis:58px}
+.switch .tr::after{width:28px;height:28px}
+.switch input:checked + .tr::after{transform:translateX(-24px)}
+.name-form input{padding:11px 16px}
+.tabbar{padding:5px 8px calc(7px + env(safe-area-inset-bottom))}
+.tabbar button{font-size:.88rem;padding:5px 10px;min-width:62px;line-height:1.35}
+.tabbar button svg{width:24px;height:24px}
+.tabbar .center{margin-top:-22px}
+.tabbar .center .fab{width:56px;height:56px}
+.chat-fab{width:60px;height:60px;bottom:106px}
+.fab-add{width:60px;height:60px;bottom:106px}
+.chat-panel{width:min(430px,calc(100vw - 20px))}
+.chat-head{padding:15px 18px}
+.chat-head b{font-size:1.2rem}
+.chat-head span{font-size:.92rem}
+.chat-head button{width:42px;height:42px;font-size:1.15rem}
+.msg{font-size:1.06rem;line-height:1.85;padding:12px 16px}
+.cb-note{font-size:.95rem;line-height:1.7}
+.cb-stop,.cb-alt{font-size:.97rem;padding:3px 13px}
+.cb-actions button{padding:8px 15px;font-size:.97rem}
+.chat-chips button{padding:8px 15px;font-size:.95rem}
+.chat-form{padding:12px}
+.chat-form input{padding:11px 17px;font-size:1.05rem}
+.chat-form button{padding:11px 20px;font-size:1.02rem}
+.disclaimer{font-size:1.04rem;line-height:1.85;padding:16px 20px}
+footer{font-size:.97rem;line-height:1.7}
+.auth-card input{padding:13px 16px;font-size:1.08rem}
+.auth-msg{font-size:1.02rem}
+.link-btn{font-size:1.02rem;padding:6px 4px}
+.gate-note{font-size:1.04rem;line-height:1.8;padding:12px 16px}
+.modal .sheet{padding:22px}
+.modal .sheet h3{font-size:1.3rem}
+.toast{font-size:1.04rem;padding:12px 22px}
+.supporter-badge{font-size:.88rem;padding:2px 12px}
+.c-actions button{font-size:.92rem;padding:6px 10px}
+.c-editbox input{font-size:1.04rem;padding:9px 13px}
+.c-editbox button{font-size:.97rem;padding:9px 15px}
+.food-vid-btn{padding:11px 18px;font-size:1.02rem}
+.food-vid-note{font-size:.97rem}
+.video-modal-note{font-size:1.02rem}
+.plan-form{gap:14px}
+.plan-form label{font-size:1.08rem}
+.plan-form input,.plan-form select,.plan-form textarea{padding:13px 16px;font-size:1.08rem;line-height:1.7}
+.plan-sec h3{font-size:1.2rem}
+.plan-sec ul li,.plan-sec p{font-size:1.05rem;line-height:1.85}
+.warn-big{font-size:1.07rem;line-height:1.85;padding:16px 20px}
+.support-hero{padding:26px 22px}
+.support-hero h2{font-size:1.65rem;line-height:1.4}
+.support-hero p{font-size:1.08rem;line-height:1.8}
+.ipay-box{padding:20px 16px}
+.ipay-box .addr{font-size:1.7rem}
+.perk-row{padding:12px 2px;gap:12px}
+.perk-row b{font-size:1.08rem}
+.exp-tag{font-size:.88rem;padding:3px 13px}
+.article p,.article li{font-size:1.06rem;line-height:1.9}
+.empty-note{font-size:1.02rem}
+
+main{padding-bottom:128px}
+.count{flex-wrap:wrap}
+.count .cell{flex:1 1 62px}
+
+/* اختيار حجم الخط في الإعدادات */
+.fontsize-card p{line-height:1.8}
+.fontsize-options{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.fontsize-options button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:14px 6px 12px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.4;min-height:4.2rem}
+.fontsize-options button span{font-weight:700;color:var(--muted)}
+.fontsize-options button[data-fs="normal"]{font-size:1rem}
+.fontsize-options button[data-fs="normal"] span{font-size:.88rem}
+.fontsize-options button[data-fs="large"]{font-size:1.18rem}
+.fontsize-options button[data-fs="large"] span{font-size:.95rem}
+.fontsize-options button[data-fs="xlarge"]{font-size:1.35rem}
+.fontsize-options button[data-fs="xlarge"] span{font-size:1rem}
+.fontsize-options button.on{border-color:var(--green);background:var(--mint);color:var(--green)}
+.fontsize-options button.on span{color:var(--green)}
+.fontsize-preview{margin-top:14px;background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:12px 16px;line-height:1.85}
+@media(max-width:380px){.fontsize-options{gap:7px}.fontsize-options button{padding:12px 2px 10px}}
+/* ضغط مسافات أول الشاشة على الموبايل عشان زر التثبيت يفضل فوق الشريط السفلي */
+@media(max-width:560px){
+  .appbar{padding:8px 0 10px}
+  .appbar .logo{width:42px;height:42px;flex-basis:42px}
+  .hero{margin:8px 0 4px;padding:13px 16px}
+  .hero h2{font-size:1.42rem;margin-bottom:2px}
+  .hero p{line-height:1.65}
+  .hero .cta{margin-top:9px;gap:8px}
+  .install{margin:8px 0;padding:12px 14px;gap:10px}
+  .install img{width:48px;height:48px}
+  .install h3{font-size:1.08rem}
+  .install p{line-height:1.6;margin-bottom:7px}
+  .tabbar{padding-top:3px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+  .tabbar button{padding-top:3px;padding-bottom:3px}
+}
 </style>
 </head>
 <body>
@@ -898,6 +1088,18 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 16px 4
       <span class="small muted" id="photoNote" style="margin-inline-start:8px">صورتك هتظهر بدل الحرف الأول في حسابك والمجتمع.</span>
       <p class="small muted" style="margin:8px 0 0">الاسم اللي اخترته وقت التسجيل ثابت ومش بيتغيّر — ده اسمك اللي العيلة بتشوفه.</p>
     </div>
+  </div>
+
+  <div class="card fontsize-card">
+    <h2>حجم الخط</h2>
+    <p class="muted" style="margin:0">اختار حجم الخط اللي يريّح عينك في القراءة. الاختيار بيتحفظ على جهازك وبيتطبق على التطبيق كله — والافتراضي هو «كبير».</p>
+    <div class="fontsize-options" role="group" aria-label="اختيار حجم الخط">
+      <button type="button" data-fs="normal">عادي<span>أ</span></button>
+      <button type="button" data-fs="large">كبير<span>أ</span></button>
+      <button type="button" data-fs="xlarge">كبير جدًا<span>أ</span></button>
+    </div>
+    <div class="fontsize-preview" id="fontsizePreview">مثال: البيض ممنوع في نظام الطيّبات، واللحمة الحمراء من الأعمدة الأساسية للنظام.</div>
+    <p class="small muted" id="fontsizeNote" style="margin:10px 0 0" role="status"></p>
   </div>
 
   <div class="card">
@@ -2344,6 +2546,30 @@ function noteReminders(){
   document.getElementById(pair[0]).addEventListener('change',function(){remState[pair[1]]=this.checked;noteReminders();});
 });
 noteReminders();
+/* ---- حجم الخط: عادي / كبير / كبير جدًا — الافتراضي «كبير» وبيتحفظ على الجهاز ---- */
+(function(){
+  var KEY='tayyibat_fontsize';
+  var LABELS={normal:'عادي',large:'كبير',xlarge:'كبير جدًا'};
+  function current(){
+    var v=document.documentElement.getAttribute('data-fontsize');
+    return (v==='normal'||v==='large'||v==='xlarge')?v:'large';
+  }
+  function apply(v,save){
+    document.documentElement.setAttribute('data-fontsize',v);
+    document.querySelectorAll('.fontsize-options button').forEach(function(b){
+      var on=b.getAttribute('data-fs')===v;
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on?'true':'false');
+    });
+    var note=document.getElementById('fontsizeNote');
+    if(note)note.textContent='حجم الخط الحالي: '+LABELS[v]+' — اتطبق على التطبيق كله.';
+    if(save){try{localStorage.setItem(KEY,v);}catch(e){}}
+  }
+  document.querySelectorAll('.fontsize-options button').forEach(function(b){
+    b.addEventListener('click',function(){apply(b.getAttribute('data-fs'),true);});
+  });
+  apply(current(),false);
+})();
 /* ---- profile photo: compressed in the browser, saved as base64 in the Firestore user doc (no Firebase Storage) ---- */
 document.getElementById('photoBtn').addEventListener('click',function(){
   if(!requireAuth('رفع صورتك الشخصية'))return;
