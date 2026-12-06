@@ -3515,21 +3515,35 @@ function aiTextToHtml(t){
 function socialReply(q,nq){
   nq=(typeof nq==='string')?nq:normalize(q);
   var bare=nq.replace(/[.؟?!,،~]+/g,'').trim();
-  // thanks
+  // thanks — its own reply, never the welcome message
   if(nq.indexOf('شكرا')>-1||nq.indexOf('تسلم')>-1||nq.indexOf('متشكر')>-1||nq.indexOf('جزاك الله')>-1||nq.indexOf('ربنا يخليك')>-1||nq.indexOf('الله يكرمك')>-1){
     convo.pending=null;
-    addMsg('<p>'+pick(['العفو 🌿','على إيه، ده واجبي 🌿','تسلم انت —'])+' أنا موجود لو احتجت حاجة تانية.</p>','bot');
+    addMsg('<p>العفو 🌿 أي خدمة، لو عندك سؤال عن النظام أنا معاك.</p>','bot');
     return true;
   }
-  // goodbye
-  if(/^(مع السلامه|باي|تصبح علي خير|الي اللقاء|في امان الله)$/.test(bare)){
+  // goodbye — a bare «سلام» counts as a farewell here; «السلام عليكم» stays a greeting below
+  if(/^(مع السلامه|باي|باي باي|سلام|تصبح علي خير|الي اللقاء|في امان الله|اشوفك علي خير|يلا سلام)$/.test(bare)){
     convo.pending=null;
     addMsg('<p>مع السلامة 🌿 خليك فاكر: كُل حين تجوع، وبطّل اللي بيتعبك ولاحظ الفرق. ولو احتجتني أنا هنا.</p>','bot');
     return true;
   }
-  // greeting / «how are you» (short messages only, so "السلام عليكم أنا عندي انتفاخ" still reaches symptoms/AI)
-  if(nq.length<26&&/سلام|ازيك|ازي حضرتك|اهلا|اهلين|مرحبا|هلا|صباح|مساء|عامل ايه|عاملين ايه|اخبارك|هاي|نورت|منور/.test(nq)){
-    addMsg('<div class="cb-title">'+pick(['أهلاً بيك 🌿','وعليكم السلام ورحمة الله 🌿','أهلاً وسهلاً 🌿','صباح النور 🌿','مساء النور 🌿'])+'</div><p>أنا مساعد الطيّبات — اكتب اللي حاسس بيه أو سؤالك.</p>','bot');
+  // «how are you» — a natural dialect reply of its own, NOT the welcome message
+  if(nq.length<30&&/ازيك|ازايك|ازي الحال|عامل ايه|عامل اي|عاملين ايه|اخبارك|ايه الاخبار/.test(nq)){
+    addMsg('<p>تمام الحمد لله 🌿 إنت عامل إيه؟ تحب تسأل عن إيه في النظام؟</p>','bot');
+    return true;
+  }
+  // greetings — the reply follows the greeting word and the time of day:
+  // «مساء الخير» is always answered «مساء النور» (never «صباح النور»),
+  // «صباح الخير» with «صباح النور», and neutral greetings follow the
+  // clock — morning is 5am to 12pm. (Short messages only, so
+  // "السلام عليكم أنا عندي انتفاخ" still reaches symptoms/AI.)
+  if(nq.length<26&&/سلام|اهلا|اهلين|مرحبا|هلا|صباح|مساء|هاي|نورت|منور/.test(nq)){
+    var gTitle;
+    if(/السلام|سلام عليكم/.test(nq)) gTitle='وعليكم السلام ورحمة الله 🌿';
+    else if(nq.indexOf('مساء')>-1) gTitle='مساء النور 🌿';
+    else if(nq.indexOf('صباح')>-1) gTitle='صباح النور 🌿';
+    else{ var hr=new Date().getHours(); gTitle=(hr>=5&&hr<12)?'صباح النور 🌿':'مساء النور 🌿'; }
+    addMsg('<div class="cb-title">'+gTitle+'</div><p>أهلاً بيك في مساعد الطيّبات — تحب تسأل عن إيه النهاردة؟ أكلة معينة، ولا حاسس بعرض معين؟</p>','bot');
     return true;
   }
   // «how are you» answers
