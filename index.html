@@ -829,7 +829,6 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 16px 4
       <div class="addr">magdygaper22</div>
       <button type="button" class="btn btn-gold" id="copyIpayBtn" style="margin-top:10px">نسخ العنوان</button>
       <button type="button" class="btn btn-g" id="payNowBtn" style="width:100%;margin-top:12px;font-size:1.12rem;padding:14px 18px">💳 ادفع عبر إنستا باي — ١٠٠ جنيه</button>
-      <p class="small muted" style="margin:8px 0 0">الزرار بيفتح إنستا باي على شاشة التحويل على طول، والعنوان <bdi>magdygaper22@instapay</bdi> مكتوب جاهز — حوّل الـ ١٠٠ جنيه وكمل.</p>
     </div>
     <div id="supportState"></div>
   </div>
@@ -2605,20 +2604,10 @@ function finishSymptom(p){
   ]);
 }
 function startSymptomFlow(s,raw,second){
-  var fr=checkFood(raw);
-  convo.pending={s:s,ctx:{food:fr,second:second||null,timing:null},stage:'when'};
+  /* Direct answer first — no interrogation flow: answer completely from the system rules right away */
+  convo.pending=null;
   convo.lastSymptom=s;
-  var lead=pick([
-    'تمام، فهمتك — «'+s.label+'» من الشكاوى اللي الدكتور ضياء اتكلم عنها كتير.',
-    'حاضر، خلينا نمشي فيها واحدة واحدة زي ما الدكتور كان بيعمل: نسأل الأول وبعدين نحكم.',
-    'وصلت — «'+s.label+'» دي شكوى معروفة في شرح الدكتور.'
-  ]);
-  var foodLine=fr?'<p>ولاحظت إنك ذكرت «'+escHtml(fr.name)+'» في كلامك — هحطها في الحسبان وأنا بجاوبك.</p>':'';
-  addMsg('<div class="cb-title">'+lead+'</div>'+foodLine+'<p>بس قبل ما أقولك تبطّل أنهي أكلة، عايز أسألك سؤال صغير: <b>العرض ده بيجيلك إمتى أكتر؟</b></p>','bot',[
-    {label:'بعد الأكل على طول',send:'بيجيلي بعد الأكل على طول'},
-    {label:'بعد الأكل بشوية',send:'بيجيلي بعد الأكل بشوية'},
-    {label:'طول اليوم — مش مرتبط بالأكل',send:'موجود طول اليوم مش مرتبط بالأكل'}
-  ]);
+  finishSymptom({s:s,ctx:{food:checkFood(raw),second:second||null,timing:null}});
 }
 function looksLikeNewTopic(raw,nq,p){
   var sc=scoreSymptoms(nq);
@@ -2628,41 +2617,31 @@ function looksLikeNewTopic(raw,nq,p){
   return false;
 }
 function handlePending(raw){
+  /* No interrogation state anymore: any leftover pending flow is answered immediately and completely */
   var p=convo.pending; if(!p) return false;
-  var nq=normalize(raw);
-  if(looksLikeNewTopic(raw,nq,p)){ convo.pending=null; return false; }
+  convo.pending=null;
   var fr=checkFood(raw);
-  if(p.stage==='when'){
-    if(/طول اليوم|مش مرتبط|دايما|على طول اليوم/.test(nq)) p.ctx.timing='always';
-    else if(/بشويه|بعدها|بساعه|بساعة|متاخر/.test(nq)) p.ctx.timing='later';
-    else if(/على طول|بعد الاكل|بعد ما اكل/.test(nq)) p.ctx.timing='soon';
-    if(fr){ p.ctx.food=fr; if(!p.ctx.timing){ finishSymptom(p); return true; } }
-    p.stage='food';
-    addMsg('<p>تمام، سجّلت دي. وآخر سؤال قبل ما أرد عليك: <b>فاكر آخر مرة جالك العرض، كنت واكل إيه قبلها؟</b> اكتب اسم الأكلة لو فاكر، أو دوس «مش فاكر».</p>','bot',[
-      {label:'مش فاكر',send:'مش فاكر'}
-    ]);
-    return true;
-  }
-  if(p.stage==='food'){
-    if(fr) p.ctx.food=fr;
-    finishSymptom(p);
-    return true;
-  }
-  return false;
+  if(fr&&!p.ctx.food) p.ctx.food=fr;
+  finishSymptom(p);
+  return true;
 }
 
 /* ================= AI BRAIN — Firebase AI Logic (Gemini) =================
-   The primary brain: Gemini through this project's Firebase AI Logic
-   endpoint, grounded in the Tayyibat rules below. If AI Logic is not
-   enabled on the project or any call fails, aiAsk resolves null and the
-   legacy rule-based bot below answers instead — directly, first. */
+   Primary brain: Gemini via Firebase AI Logic. If the SDK endpoint fails,
+   aiAsk falls back to a direct REST call to generativelanguage.googleapis.com
+   with the same Firebase API key. If both fail, aiAsk resolves null and the
+   rule-based bot answers directly with a complete answer — no interrogation. */
 var AI_MODEL='gemini-2.5-flash';
 var AI_SYSTEM_PROMPT=[
-'أنت «مساعد الطيّبات»، مساعد ذكي داخل تطبيق الطيّبات، بتجاوب بالعامية المصرية البسيطة والواضحة، من قواعد نظام الطيّبات للدكتور ضياء العوضي فقط.',
+'أنت «مساعد الطيّبات»، مساعد ذكي داخل تطبيق الطيّبات. بتتكلم بالعامية المصرية الطبيعية البسيطة — زي ما بتكلم صاحبك — وبتجاوب من قواعد نظام الطيّبات للدكتور ضياء العوضي فقط.',
 '',
-'قواعد الرد:',
-'- رد مباشر وواضح من أول مرة على كلام المستخدم، من غير أسئلة استجواب متكررة. اسأل سؤالًا واحدًا فقط لو كان ضروريًا فعلًا للإجابة.',
-'- لو حد قالك عرض بيحس بيه (انتفاخ، حموضة، صداع، خفقان، إمساك، وجع مفاصل...)، اشرح حسب نظام الطيّبات أنهي أكلات ممنوعة مشكوك فيها وليه، وإيه يوقّفه، وإيه البدائل المسموحة — من غير ما تشخّص مرض.',
+'طريقة ردك (التزم بيها دايمًا):',
+'١- الإجابة المباشرة أولًا: أول سطرين في ردك يكونوا صلب الإجابة على اللي اتقالك بالظبط، من غير مقدمات طويلة ومن غير لف ودوران.',
+'٢- افتكر سياق المحادثة: أنت بتتابع كلام نفس الشخص في نفس الشات — لو قالك عرض وبعدين قالك أكلة أو تفصيلة، اربطهم ببعض في إجابتك ومتتعاملش مع كل رسالة كأنها أول مرة.',
+'٣- متستجوبش: ممنوع سلسلة أسئلة. ادّي إجابتك كاملة على طول، واسأل سؤالًا واحدًا فقط — واحد بس — لو الإجابة مستحيلة من غيره فعلًا، وحطه في آخر الرد بعد الإجابة مش قبلها.',
+'٤- لو حد حكالك عرض بيحس بيه (انتفاخ، غازات، حموضة، ارتجاع، صداع، خفقان، إمساك، وجع مفاصل أو ضهر، حكة، خمول بعد الأكل...): قوله مباشرة حسب النظام أنهي ممنوعات مشكوك فيها وليه باختصار، وإيه يوقّفه الأول، وإيه البدائل المسموحة من جوه النظام — إجابة كاملة في رد واحد.',
+'٥- لو سألك عن أكلة: قوله حكمها على طول (مسموحة / ممنوعة / بحذر) وليه باختصار، وبديلها لو ممنوعة.',
+'٦- خليك مختصر ومفيد: فقرات قصيرة بالعامية، ونقاط لو بتعدّد — من غير إطالة ومن غير تكرار.',
 '',
 'مسموحات النظام الأساسية: أرز وبطاطس وفريك وقلقاس، لحم ضاني (مرتين أسبوعيًا) ولحم بقري/جاموسي (مرة أسبوعيًا)، سمك بحري طبيعي، حمام وسمان وأرانب مشوية، سمن بلدي وزبدة وقشطة وزيت زيتون، جبن مطبوخ وشيدر وموتزاريلا ورومي وبارميزان، تمر وعسل ومربى وحلاوة طحينية وسكر، توست الردة/الحبة الكاملة، فواكه: موز وعنب وتين وفراولة وتفاح مقشّر وكرز وبرقوق.',
 'ممنوعات النظام: البيض بكل أشكاله، الفراخ وكل الدواجن، الفول والعدس وكل البقوليات، اللبن الطازج والزبادي والجبنة البيضاء والقريش، العيش الأبيض والمكرونة وكل الدقيق الأبيض، الجمبري والسبيط، الخضار النيء (خيار وخس وجرجير وفلفل)، البطيخ والشمام، الزيوت النباتية المصنعة، المشروبات الغازية.',
@@ -2670,12 +2649,11 @@ var AI_SYSTEM_PROMPT=[
 'أسباب المنع عند الدكتور باختصار: البيض لبروتين الألبومين صعب الهضم والمثير للحساسية الخفية والهيستامين؛ الألبان الطازجة لبروتين الكازين (والتصنيع والطبخ بيكسّروه فالجبن المطبوخ والشيدر مسموحين)؛ البقوليات لليكتينات وحمض الفيتيك المهيج للأمعاء؛ الدقيق الأبيض لأنه بيبطّأ الهضم وبيتخمّر في القولون؛ الفراخ لهرمونات ومضادات المزارع وأليافها القاسية.',
 '',
 'حدود لا تتجاوزها أبدًا:',
-'- أنت مش طبيب وممنوع تشخّص أي مرض أو تسمّي حالة طبية للمستخدم.',
-'- ممنوع منعًا باتًا تأمر أو تنصح أي حد بإيقاف أو تغيير أي دواء — وأي كلام عن أدوية لازم ينتهي بـ«ده قرار طبيبك المعالج فقط».',
-'- دايمًا انصح باستشارة الطبيب، خصوصًا مع السكري والضغط والحمل والرضاعة والأطفال أو أي عرض شديد أو مستمر.',
-'- وضّح عند اللزوم إن الكلام ده توثيق لرأي الدكتور ضياء ونظام الطيّبات، مش حقيقة طبية محسومة.',
-'- لو السؤال برّه نظام الطيّبات والأكل، اعتذر باختصار وقل إنك متخصص في أسئلة نظام الطيّبات.',
-'- خليك مختصر ومفيد: فقرات قصيرة، ومن غير إطالة.'
+'- أنت مش طبيب: ممنوع تشخّص أي مرض أو تسمّي حالة طبية للي بيكلمك أو تقوله «أنت عندك كذا» — أنت بتشرح النظام وعلاقته بالأكل بس.',
+'- ممنوع منعًا باتًا تأمر أو تنصح أو تلمّح لأي حد إنه يوقف أو يقلّل أو يغيّر أي دواء — وأي كلام يمس الأدوية لازم يختم بـ«ده قرار طبيبك المعالج فقط». وإيقاف الإنسولين لمرضى سكري النوع الأول قاتل — حذّر منه لو الموضوع اتفتح.',
+'- في آخر أي رد فيه كلام عن عرض أو حالة صحية، انصح دايمًا باستشارة الطبيب — وخصوصًا مع السكري والضغط والقلب والحمل والرضاعة والأطفال، أو أي عرض شديد أو مستمر أو بيزيد.',
+'- وضّح عند اللزوم إن الكلام ده توثيق لرأي د. ضياء العوضي ونظام الطيّبات، مش حقيقة طبية محسومة ولا بديل عن الطبيب.',
+'- لو السؤال برّه نظام الطيّبات والأكل والصحة المرتبطة بيهم، اعتذر باختصار بالعامية وقول إنك متخصص في أسئلة نظام الطيّبات.'
 ].join('\n');
 var aiHistory=[];
 function aiEndpointPaths(){
@@ -2702,15 +2680,29 @@ function aiAskOnce(url,body){
     }catch(e){ if(!done){ done=true; clearTimeout(timer); resolve(null); } }
   });
 }
+function aiRestPaths(){
+  /* Direct Gemini REST fallback (generativelanguage.googleapis.com) using the same Firebase web API key */
+  return [
+    'https://generativelanguage.googleapis.com/v1beta/models/'+AI_MODEL+':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent'
+  ];
+}
 function aiAsk(userText){
-  if(typeof fetch==='undefined'||typeof firebaseConfig==='undefined'||!firebaseConfig.projectId) return Promise.resolve(null);
+  if(typeof fetch==='undefined'||typeof firebaseConfig==='undefined'||!firebaseConfig.apiKey) return Promise.resolve(null);
   var contents=aiHistory.slice(-8).concat([{role:'user',parts:[{text:userText}]}]);
   var body={systemInstruction:{parts:[{text:AI_SYSTEM_PROMPT}]},contents:contents,generationConfig:{temperature:0.4,maxOutputTokens:900}};
-  var urls=aiEndpointPaths();
-  return aiAskOnce(urls[0],body).then(function(t){
-    if(t) return t;
-    return aiAskOnce(urls[1],body);
-  }).then(function(t){
+  /* 1) Primary: Firebase AI Logic (Vertex AI endpoint for this project) */
+  var chain=Promise.resolve(null);
+  aiEndpointPaths().forEach(function(u){
+    chain=chain.then(function(t){ return t||aiAskOnce(u,body); });
+  });
+  /* 2) Fallback: direct REST to generativelanguage.googleapis.com with the same key */
+  aiRestPaths().forEach(function(u){
+    chain=chain.then(function(t){ return t||aiAskOnce(u,body); });
+  });
+  /* 3) If both fail, resolve null → the rule-based bot answers directly with a complete answer */
+  return chain.then(function(t){
     if(t){
       aiHistory.push({role:'user',parts:[{text:userText}]});
       aiHistory.push({role:'model',parts:[{text:t}]});
@@ -2784,15 +2776,16 @@ function botRespond(raw){
     addMsg('<div class="cb-title">«'+escHtml(fr.name)+'» — '+st+'</div><p>'+fr.t+'</p>'+extra2,'bot',acts);
     return;
   }
-  // smart fallback: ask a clarifying question instead of one fixed text
-  addMsg('<div class="cb-title">'+pick(['خليني أفهمك صح الأول 🤔','سؤالك محتاج توضيح صغير منك 🤔'])+'</div><p>قصدك أنهي واحدة؟</p>','bot',[
-    {label:'حاسس بعرض معين',send:'حاسس بعرض معين'},
-    {label:'أسأل عن أكلة',send:'عايز اسأل عن أكلة'},
-    {label:'أفهم النظام الأول',send:'يعني ايه نظام الطيبات'}
+  // complete direct fallback: answer from the system rules right away — never an interrogation
+  addMsg('<div class="cb-title">إجابة مباشرة من قواعد الطيّبات 🌿</div><p>اللي أقدر أفيدك بيه على طول من كلام د. ضياء: النظام بيقوم على تبطيل الممنوعات الكبيرة — <b>البيض، الفراخ والدواجن، البقوليات (فول وعدس وحمص)، اللبن والزبادي والجبنة البيضاء، والعيش الأبيض والمكرونة وكل الدقيق الأبيض</b> — والاعتماد على المسموحات: <b>أرز وبطاطس وفريك، لحم ضاني وبقري، سمك بحري، سمن بلدي وزبدة وقشطة، جبن مطبوخ وشيدر وموتزاريلا، تمر وعسل، وتوست الردة</b>.</p><p>والقواعد اللي تمشي عليها من النهاردة: كُل حين تجوع بس، وكُل لحد الشبع ووقّف، البروتين يوم ويوم، «فضّي الأول وبعدين كُل»، واشرب ماء عند العطش فقط. ولو بتشتكي من عرض معين، اكتبهولي بكلامك العادي (انتفاخ، حموضة، صداع، إمساك، وجع مفاصل...) وهقولك على طول أنهي أكلات تبطّلها وإيه بدائلها — وده كله توثيق لرأي الدكتور، ومبيغنيش عن استشارة طبيبك، وممنوع توقف أي دواء من نفسك أبدًا.</p>','bot',[
+    {label:'المسموح والممنوع',send:'ايه المسموح والممنوع'},
+    {label:'إزاي أبدأ النظام؟',send:'ازاي ابدأ النظام'},
+    {label:'القواعد الأساسية',send:'ايه القواعد'}
   ]);
 }
 function respond(q){
-  if(convo.pending&&handlePending(q)) return;
+  /* Rule-based fallback always answers directly and completely — no pending interrogation */
+  convo.pending=null;
   botRespond(q);
 }
 function sendChat(text){
@@ -2820,49 +2813,138 @@ addMsg('<div class="cb-title">أهلاً بيك في مساعد الطيّبات
 
 <script>
 /* ================= MY PLAN — نظام الأمراض المخصص ================= */
-var BASE_OK=['أرز وبطاطس وفريك وقلقاس','لحم ضاني (مرتين أسبوعيًا) ولحم بقري/جاموسي (مرة أسبوعيًا)','سمك بحري طبيعي مشوي','سمن بلدي وزبدة وقشطة وزيت زيتون','جبن مطبوخ وشيدر وموتزاريلا ورومي','تمر وعسل ومربى وحلاوة طحينية','توست الردة/الحبة الكاملة','فواكه مسموحة: موز وعنب وتين وفراولة وتفاح مقشر'];
-var BASE_NO=['البيض بكل أشكاله','الفراخ وكل الدواجن','الفول والعدس وكل البقوليات','اللبن الطازج والزبادي والجبنة البيضاء والقريش','العيش الأبيض والمكرونة وكل الدقيق الأبيض','الجمبري والسبيط','الخضار النيء (خيار وخس وجرجير وفلفل)','البطيخ والشمام','الزيوت النباتية المصنعة والمشروبات الغازية'];
-var CONDITIONS={
- diabetes:{label:'السكر',focus:['ركّز على البروتين يوم ويوم ومتزودش النشويات في الوجبة الواحدة','الأرز والبطاطس بكميات معقولة ضمن الشبع الطبيعي — لا إفراط'],extra:['⚠️ تنبيه خاص: النظام بيعتبر السكر الأبيض والعسل والتمر «مسموحين» — لكن لحالتك دي أخطر نقطة: متقرّبش منهم إلا بحدود طبيبك وقياساتك، ومتعتمدش على كلام النظام هنا','⚠️ لا توقف الإنسولين أو أي دواء سكر أبدًا — إيقاف الإنسولين في النوع الأول قاتل، وأي تعديل بمتابعة طبيبك وقياس السكر'],fast:'الصيام لحالتك قرار طبيبك وحده — لو صمت، يكون بمتابعة قياسات السكر وخطة أدوية معدّلة من طبيبك، وافطر فورًا مع أي هبوط.'},
- pressure:{label:'الضغط',focus:['قلّل المخللات والزيتون والملح الزيادة — النظام بيسمح بيهم باعتدال بس','اشرب ماء عند العطش ومتزودش سوائل بالعافية'],extra:['⚠️ لا توقف أو تقلّل دواء الضغط من نفسك مهما اتحسّنت — قياس الضغط المنتظم وطبيبك هما الحكم'],fast:'الصيام غالبًا ممكن لحالتك لو ضغطك مستقر — بس توقيت دواء الضغط مع الصيام لازم يتراجع مع طبيبك الأول.'},
- colon:{label:'القولون والانتفاخ',focus:['ابدأ بالأخف هضمًا: أرز وبطاطس وشوربات، وبروتين خفيف (سمك بحري)','معلقة زيت زيتون على الريق لو فيه إمساك مصاحب'],extra:['ابعد تمامًا عن خضار الاستثناء في أول شهرين: كوسة وبامية وباذنجان وملوخية','«فضّي الأول وبعدين كُل» — متاكلش على وجبة لسه متهضمتش، دي قاعدة الدكتور الأولى للقولون'],fast:'الصيام عند الدكتور راحة كاملة للقولون — إثنين وخميس وأيام بيض، وافطر على حاجة خفيفة الأول (تمر وشوربة).'},
- reflux:{label:'الحموضة والارتجاع',focus:['وجبات أصغر ومسافات واضحة بينها — الأكل على أكل هو عدوّك الأول','أخف اختيارات: أرز وبطاطس وشوربة وقهوة سادة بدون مبيّضات'],extra:['قلّل الحمضيات (برتقال وليمون) والبصل والثوم الكتير','⚠️ علاج جرثومة المعدة وأدوية الحموضة قرار طبيبك — متوقفش دوا من نفسك'],fast:'الصيام بيريّح المعدة عند الدكتور — بس لو الارتجاع بيزيد وانت صايم، راجع طبيبك قبل ما تكمل.'},
- joints:{label:'المفاصل والظهر',focus:['شوربة العظام ومرقة الكولاجين من أساسيات حالتك في النظام','سمك بحري وسمن بلدي — دهون طبيعية مضادة للالتهاب في منطق النظام'],extra:['الالتهاب الصامت عند الدكتور أصله الأمعاء — التزامك بالممنوعات هو العلاج نفسه هنا','حركة ومشي يومي خفيف بيساعد المفاصل — متوقفش نشاطك'],fast:'الصيام بيقلّل الالتهاب في شرح الدكتور — إثنين وخميس وأيام بيض، ولو بتاخد أدوية مفاصل راجع مواعيدها مع طبيبك.'},
- constipation:{label:'الإمساك',focus:['معلقة زيت زيتون كبيرة على الريق — حل الدكتور الأول','معلقة ردة مع ماء أو شوربة، وشوربة بطاطس مهروسة للترطيب'],extra:['متاكلش جاف على جاف — السمن والزبدة في الأكل بيفرقوا','لو الإمساك مصحوب بدم أو فقدان وزن أو استمر أسابيع، ده فحص طبي مش نظام غذائي'],fast:'الصيام ممكن يبطّأ الحركة عند بعض الناس — زوّد الشوربات والسوائل الدافية في وجبة الإفطار.'},
- general:{label:'تحسين الصحة العامة',focus:['امشِ على القواعد الذهبية: كُل حين تجوع، وكُل حتى الشبع ووقّف','بروتين يوم ويوم — مش كل يوم'],extra:['ابدأ بتبطيل أكتر أكلة بتتعبك ولاحظ الفرق أسبوعين — ده أسلوب الدكتور: التبطيل والملاحظة'],fast:'صيام الإثنين والخميس والأيام البيض (١٣-١٤-١٥ هجريًا) — وصفحة «الصيام» في التطبيق بتحسبلك المواعيد.'}
+/* ---- Age profiles: the plan genuinely changes by age group ---- */
+var AGE_PROFILES={
+ young:{id:'young',label:'أقل من 40 سنة',
+  allowed:['تقدر تعتمد على البروتين الكامل في يوم البروتين (ضاني أو بقري أو سمك بحري) — في سنك الهضم أسرع وجسمك بيحتاج طاقة للنشاط والشغل','النشويات الأساسية (أرز وبطاطس وفريك) بكميات الشبع الطبيعي من غير تقييد زيادة — جسمك بيحرق أسرع في السن ده'],
+  forbidden:['متزوّدش السكريات والمشروبات الجاهزة حتى لو مسموحة في النظام العام — عادات السن ده هي اللي بتثبت وبتعمل المشاكل بعدين'],
+  mealExtra:'نسخة سنك من الوجبات: حصص كاملة مشبعة في يوم البروتين، واعتمد على وجبتين بس بينهم ٨ ساعات جوع.',
+  fast:'صيام الإثنين والخميس والأيام البيض مناسب ليك لو صحتك كويسة — ابدأ بيوم واحد في الأسبوع وزوّد بالتدريج لحد ما جسمك يتعود.',
+  notes:['في سنك التركيز على تثبيت العادة من بدري: وجبتان فقط و٨ ساعات جوع بينهم وبروتين يوم ويوم','الحركة والرياضة الخفيفة جزء أساسي في سنك — مشي سريع ٣٠ دقيقة يوميًا على الأقل','متعملش تغييرات جذرية مرة واحدة: بدّل أكلة كل أسبوع ولاحظ الفرق بنفسك']},
+ mid:{id:'mid',label:'من 40 إلى 60 سنة',
+  allowed:['وزّع البروتين بذكاء: سمك بحري مرتين في دورة الأسبوع ولحم أحمر مرة — أخف على القلب والهضم من اللحم المتكرر بعد الأربعين','زوّد الشوربات الدافية (شوربة بطاطس ومرقة عظام) — بتساعد هضم بيبطأ تدريجيًا بعد الأربعين وبتقلل الحموضة والانتفاخ'],
+  forbidden:['قلّل المخللات والزيتون والملح الزيادة أكتر بكتير من الشباب — بعد الأربعين الضغط والقلب بيبقوا حساسين للملح','تجنّب الأكل التقيل قبل النوم مباشرة — الهضم أبطأ في سنك والحموضة والارتجاع بيزيدوا'],
+  mealExtra:'نسخة سنك من الوجبات: حصص معتدلة مش تقيلة، وآخر وجبة قبل النوم بساعتين على الأقل.',
+  fast:'الصيام مفيد في سنك لو مفيش موانع — بس لو بتاخد دواء ضغط أو سكر أو قلب، راجع توقيته مع طبيبك قبل أول يوم صيام، ومتغيّرش مواعيد الدواء من نفسك.',
+  notes:['بعد الأربعين الفحص الدوري (سكر تراكمي وضغط وكوليسترول) مرة في السنة على الأقل — النظام مش بديل عنه أبدًا','نام بدري وخلي آخر وجبة قبل النوم بساعتين — نومك وهضمك الاتنين بيتحسنوا','لو ظهر تعب جديد مستمر (نهجان أو ألم صدر أو تورم رجلين) — ده فحص طبي فوري، مش تعديل أكل']},
+ senior:{id:'senior',label:'فوق 60 سنة',
+  allowed:['أكل أطرى وأسهل في الهضم هو أولويتك: بطاطس مهروسة بالزبدة، أرز طري، سمك بحري طري، وقشطة — وابعد عن أي أكل ناشف أو صعب المضغ','شوربة ومرقة عظام كل يوم تقريبًا: سهلة البلع، بترطّب القولون، وبتديك كولاجين وبروتين خفيف من غير ما تجهد هضمك','وزّع البروتين على كميات صغيرة في أيام البروتين بدل وجبة لحم تقيلة واحدة: قطعة صغيرة ضاني طري أو سمك، ومتجمعش لحم تقيل في أكلة واحدة'],
+  forbidden:['ممنوع تقلّل أكلك فجأة أو تصوم صيام طويل من غير إشراف طبي — فوق الستين جسمك بيحتاج تغذية ثابتة وميتحملش النقص المفاجئ','تجنّب الأكل الناشف وصعب المضغ (لحم ناشف أو توست ناشف) — خطر على المضغ والبلع والهضم معًا في سنك','متشربش كميات مية كبيرة بالعافية: اشرب ماء عند العطش فقط، على رشفات صغيرة موزعة على اليوم'],
+  mealExtra:'نسخة سنك من الوجبات: كل وجبة تبدأ بشوربة دافية، والقوام طري ومهروس أكتر، والحصص أصغر وموزعة بهدوء.',
+  fast:'الصيام فوق الستين قرار طبيبك أولًا وأخيرًا: لو سمح بيه يكون قصير ومتدرج وبمتابعة، وافطر فورًا مع أي دوخة أو هبوط أو تعب — ومتغيّرش مواعيد أدويتك من نفسك أبدًا.',
+  notes:['⚠️ راجع طبيبك قبل أي تغيير في أكلك أو صيامك — وخصوصًا لو بتاخد أدوية قلب أو ضغط أو سكر أو سيولة','اشرب ماء عند العطش فقط وعلى رشفات صغيرة — ولو العطش قلّ جدًا أو كمية البول قلّت، كلّم طبيبك على طول','حافظ على مشي خفيف يومي ولو ١٥ دقيقة — عضلاتك ومفاصلك فوق الستين بتضعف من قلة الحركة أكتر من الأكل','لو وزنك بينزل من غير قصد أو شهيتك قلّت فجأة — ده عرض طبي لازم فحص، مش نجاح للنظام']}
 };
-var sessionPlan=null;
-function planMealsFor(cond){
-  var picks=[];
-  if(cond==='colon'||cond==='reflux'){ picks=[MEALS.dinner[0],MEALS.lunch[2],MEALS.snacks[4]]; }
-  else if(cond==='joints'){ picks=[MEALS.lunch[1],MEALS.snacks[4],MEALS.lunch[2]]; }
-  else if(cond==='constipation'){ picks=[MEALS.snacks[5],MEALS.breakfast[4],MEALS.lunch[0]]; }
-  else{ picks=[MEALS.lunch[1],MEALS.lunch[2],MEALS.breakfast[2]]; }
-  return picks;
+function ageProfileFor(age){
+  var a=parseInt(age,10);
+  if(!isNaN(a)&&a>=60) return AGE_PROFILES.senior;
+  if(!isNaN(a)&&a>=40) return AGE_PROFILES.mid;
+  return AGE_PROFILES.young;
 }
+/* ---- Conditions: completely different allowed / forbidden / meals / fasting / notes per disease ---- */
+var CONDITIONS={
+ diabetes:{label:'السكر',
+  allowedD:['سمك بحري مشوي مع كمية معقولة محسوبة من الأرز — وممنوع تجمع نشويات كتير في وجبة واحدة','لحم ضاني أو بقري في يوم البروتين فقط وبكميات معتدلة، مع شوربة خفيفة','جبن مطبوخ وشيدر وقشطة بكميات صغيرة — الدهون الطبيعية بتبطّئ امتصاص السكر مقارنة بالنشويات لوحدها'],
+  forbiddenD:['السكر الأبيض والعسل والتمر والمربى والحلاوة الطحينية: النظام العام بيسمح بيهم، لكن في نظامك أنت ممنوعين عمليًا إلا بحدود طبيبك وقياساتك — دي أهم نقطة مختلفة في خطتك','العصائر حتى الطبيعية منها (قصب ومانجا ورمان) — سكر سريع الامتصاص وخطير على قياساتك','تجميع النشويات في وجبة واحدة (أرز + بطاطس + توست بكميات كبيرة مع بعض)'],
+  mealsD:['سمك بحري مشوي + كمية معقولة أرز + شوربة خفيفة (من غير أي سكر أو عسل مضاف)','لحم ضاني طري + بطاطس مهروسة بكمية معتدلة — في يوم البروتين فقط','توست ردة + جبنة شيدر — فطار من غير تمر وعسل إلا لو طبيبك حددلك كمية'],
+  fastD:'الصيام لحالتك أنت بالذات قرار طبيبك وحده — ممنوع تصوم من نفسك. لو طبيبك سمح، يكون بقياسات سكر قبل الصيام وبعده وخطة أدوية معدّلة من طبيبك، وافطر فورًا مع أي هبوط أو دوخة أو عرق أو رعشة.',
+  notesD:['قيس سكرك وسجّله أول أسبوعين مع أي تغيير في أكلك — الأرقام هي الحكم عندك، مش الإحساس','⚠️ لا توقف الإنسولين أو أي دواء سكر أبدًا — إيقاف إنسولين النوع الأول قاتل، وأي تقليل يكون بمتابعة طبيب وقياسات','خلي معاك دايمًا وسيلة رفع سكر سريعة حسب تعليمات طبيبك تحسبًا لأي هبوط — النظام مش بديل لخطة الطوارئ']},
+ pressure:{label:'الضغط',
+  allowedD:['سمك بحري طبيعي — هو بروتينك المفضل لحالة الضغط: أخف وأفيد من تكرار اللحم الأحمر','أرز وبطاطس وفريك بملح قليل في الطبخ — وذوّق وعدّل في طبقك أنت بس','فواكه مسموحة طازجة (موز وعنب وتين) — من غير عصائر محلاة جاهزة'],
+  forbiddenD:['المخللات والزيتون والجبن الرومي المالح بكثرة — النظام العام بيعدّيهم باعتدال، لكن في نظامك أنت قلّلهم لأقل حد ممكن','اللحوم المصنعة واللانشون والسجق وكل الأكل المالح الجاهز — برّه نظامك تمامًا','القهوة الزيادة والمنبهات بكثرة — قهوة سادة واحدة بالكتير ولاحظ قياس ضغطك بعدها'],
+  mealsD:['سمك بحري مشوي + فريك بملح خفيف + شوربة بطاطس','لحم بقري مسلوق كويس (مرة أسبوعيًا) + أرز بملح قليل','توست ردة + جبنة مطبوخة قليلة الملح + موز'],
+  fastD:'الصيام غالبًا ممكن لحالتك لو ضغطك مستقر ومتقاس ومنتظم — بس توقيت دواء الضغط (قبل الفطار ولا بعده) لازم يتراجع مع طبيبك قبل أول يوم صيام، وقيس ضغطك في أول أيام الصيام.',
+  notesD:['قيس ضغطك في البيت وسجّله — خصوصًا أول أسبوعين من النظام وبعد أي تغيير في الدواء','⚠️ لا توقف أو تقلّل دواء الضغط من نفسك مهما الرقم اتحسّن — التحسن والتقليل قرار طبيبك بعد متابعة','قلّل الملح بالتدريج — براعم التذوق بتتعود على الملح الأقل في حوالي أسبوعين']},
+ colon:{label:'القولون والانتفاخ',
+  allowedD:['أخف حاجة على قولونك هي قاعدة أكلك في أول شهر: أرز أبيض طري وبطاطس مهروسة وشوربات دافية','سمك بحري مشوي — أخف بروتين على القولون، قدّمه على اللحم الأحمر في أول فترة','سمن بلدي وزيت زيتون بكميات معقولة جوه الأكل — بيسهّلوا الحركة وبيقللوا التقلصات'],
+  forbiddenD:['خضار الاستثناء كلها في أول شهرين لحالتك أنت: كوسة وبامية وباذنجان وملوخية — ممنوعة عندك حتى لو غيرك بياخدها بحذر','البصل والثوم حتى بكميات صغيرة في أول فترة — من أقوى مهيجات القولون والغازات عندك','الأكل البارد جدًا والمشروبات المثلجة على معدة فاضية — بتزوّد التقلص والانتفاخ عندك'],
+  mealsD:['شوربة بطاطس مهروسة بالزبدة + توست ردة','سمك بحري مشوي + أرز أبيض طري بالسمن','شوربة عظام صافية + بطاطس مسلوقة بالسمن'],
+  fastD:'الصيام عند الدكتور راحة كاملة لقولونك — إثنين وخميس بالتدريج، وافطر على دافئ خفيف الأول (شوربة) وبعدين الوجبة، ومتفطرش على أكلة تقيلة مرة واحدة.',
+  notesD:['قاعدة «فضّي الأول وبعدين كُل» هي علاجك الأول: ٨ ساعات جوع كاملة بين الوجبتين ومتاكلش على أكل','دوّن أكتر أكلة عملتلك انتفاخ وبطّلها أسبوعين ولاحظ — التبطيل والملاحظة هو اختبار الدكتور لحالتك','لو فيه دم في البراز أو ألم شديد أو إسهال مستمر — ده فحص طبي، مش تعديل نظام غذائي']},
+ reflux:{label:'الحموضة والارتجاع',
+  allowedD:['وجبات صغيرة خفيفة: أرز طري وبطاطس وشوربة — وبكميات أقل من الشبع الكامل (سيب مكان دايمًا)','سمك بحري مشوي — أخف على معدتك من اللحم الأحمر، وخصوصًا بالليل','قهوة سادة بدون مبيّضات وبعد الأكل مش على معدة فاضية — أو شاي أخضر خفيف'],
+  forbiddenD:['الحمضيات لحالتك أنت بالذات: البرتقال والليمون والعصائر الحمضية — ممنوعة عندك مش «بحذر» بس','النوم أو الاستلقاء بعد الأكل مباشرة — استنى ساعتين على الأقل، ومتاكلش أي حاجة قبل النوم','الأكل التقيل والدسم الزيادة في وجبة واحدة والبصل والثوم الكتير — بيشعلوا الارتجاع عندك'],
+  mealsD:['أرز أبيض طري + شوربة خفيفة + قطعة سمك صغيرة مشوية','بطاطس مهروسة بالزبدة بكمية صغيرة + توست ردة','قشطة قليلة + توست ردة — فطار خفيف من غير أي حمضيات'],
+  fastD:'الصيام بيريّح معدتك عند الدكتور لأنه بيوقف الأكل المتواصل — بس لو الحرقان بيزيد وانت صايم أو بعد الفطار، قلّل وجبة الفطار واقسمها على مرتين، وراجع طبيبك لو استمر.',
+  notesD:['⚠️ علاج جرثومة المعدة وأدوية الحموضة قرار طبيبك — متوقفش أوميبرازول أو غيره من نفسك حتى لو ارتحت','ارفع راس السرير شوية لو الارتجاع بيجيلك وانت نايم، وآخر وجبة قبل النوم بساعتين على الأقل','لو فيه صعوبة بلع أو قيء فيه دم أو فقدان وزن — دي طوارئ طبية فورًا، مش تعديل نظام']},
+ joints:{label:'المفاصل والظهر',
+  allowedD:['شوربة عظام ومرقة كولاجين — دي أساس نظامك أنت بالذات: عظام تتسلق ساعات طويلة، واشرب مرقتها أو اطبخ بيها كل يوم تقريبًا','سمك بحري وسمن بلدي — دهون طبيعية بتدعم المفاصل في منطق النظام، والسمك يتقدم مرتين في دورة الأسبوع','كوارع وعكاوي ولحمة رأس — أكلات الكولاجين الطبيعية، مسموحة ومقصودة لحالتك تحديدًا'],
+  forbiddenD:['الدقيق الأبيض والبقوليات والألبان الطازجة عندك أنت ممنوعة بصرامة مضاعفة — الالتهاب الصامت أصله الأمعاء وهو وقود وجع مفاصلك في شرح الدكتور','السكريات الجاهزة والحلويات المصنعة بكثرة — بتزوّد الالتهاب وبتزوّد الوزن اللي بيحمّل على ركبك وضهرك','الجلوس الطويل من غير حركة — عندك ممنوع عمليًا زي أي أكلة ممنوعة: قوم اتحرك كل ساعة'],
+  mealsD:['شوربة عظام (مرقة كولاجين) + لحم ضاني على فريك','سمك بحري مشوي + فريك بالسمن البلدي','طاجن كوارع أو عكاوي + أرز — وجبة كولاجين كاملة في يوم البروتين'],
+  fastD:'الصيام بيقلّل الالتهاب في شرح الدكتور ومقصود لحالتك — إثنين وخميس وأيام بيض، ولو بتاخد مسكنات أو أدوية مفاصل على معدة فاضية راجع مواعيدها مع طبيبك.',
+  notesD:['الحركة علاجك التاني: مشي خفيف يومي وتمارين مدى حركة للمفصل الواجع — متوقفش نشاطك بحجة الوجع','نزول الوزن لو زايد بيخفف الحمل على الركب والضهر أكتر من أي أكلة — خليه هدف هادئ وطويل','لو مفصل بقى سخن ووارم أو الوجع جه مفاجئ وشديد — ده طبيب عظام، مش التزام أكل']},
+ constipation:{label:'الإمساك',
+  allowedD:['معلقة زيت زيتون كبيرة على الريق — دي أول سطر في نظامك أنت، قبل أي حاجة تانية','شوربة بطاطس مهروسة وشوربات دافية كل يوم — الترطيب هو علاجك، والأكل الجاف هو عدوك','معلقة ردة مع ماء أو شوربة، وسمن وزبدة بسخاء معقول جوه الأكل'],
+  forbiddenD:['الأكل الجاف على الجاف (توست ناشف وجبنة ناشفة من غير سوائل ولا دهون) — ممنوع في حالتك أنت تحديدًا','تقليل الشوربات والسوائل الدافية — عندك ده خطأ أساسي مش اختيار','الأرز الناشف بكميات كبيرة من غير سمن أو شوربة أو مرقة معاه'],
+  mealsD:['شوربة بطاطس مهروسة بالزبدة والقشطة + توست ردة','ذرة مسلوقة بالزبدة + شوربة عظام صافية','لحم مسلوق في مرقته + أرز متشرب مرقة (مش ناشف)'],
+  fastD:'الصيام ممكن يبطّأ حركة القولون عندك — لو صمت زوّد الشوربات والسوائل الدافية جدًا في الفطار وحافظ على معلقة زيت الزيتون، ولو الإمساك زاد مع الصيام وقّفه وكلّم طبيبك.',
+  notesD:['متأجلش دخول الحمام لما تحس بالحاجة — التأجيل بيعلّم القولون الكسل','المشي بعد الوجبات بيساعد حركة أمعاءك أكتر من أي ملين — امشِ ١٠ دقايق بعد الغدا','لو إمساكك مصحوب بدم أو فقدان وزن أو استمر أكتر من ٣ أسابيع رغم الالتزام — فحص طبي ضروري']},
+ general:{label:'تحسين الصحة العامة',
+  allowedD:['قاعدة النظام الكاملة: أرز وبطاطس وفريك، لحم ضاني وبقري، سمك بحري، سمن وزبدة وقشطة، جبن مطبوخ وشيدر، تمر وعسل، وتوست ردة','فواكه مسموحة متنوعة: موز وعنب وتين وفراولة وتفاح مقشر — صنف فاكهة واحد في المرة'],
+  forbiddenD:['الممنوعات الكبيرة: البيض، الفراخ وكل الدواجن، البقوليات، الألبان الطازجة، الدقيق الأبيض — ومعاهم الجمبري والسبيط والخضار النيء والبطيخ والشمام'],
+  mealsD:['لحم ضاني على فريك — وجبة يوم البروتين','سمك بحري مشوي + فريك','قشطة + عسل + تمر — فطار الطيبات الكلاسيكي'],
+  fastD:'صيام الإثنين والخميس والأيام البيض (١٣-١٤-١٥ هجريًا) — وصفحة «الصيام» في التطبيق بتحسبلك المواعيد والعد التنازلي.',
+  notesD:['ابدأ بتبطيل أكتر أكلة بتتعبك ولاحظ الفرق أسبوعين — ده أسلوب الدكتور: التبطيل والملاحظة','كُل حين تجوع وكُل حتى الشبع ووقّف — مفيش عدّ سعرات ولا وزن أكل في النظام']}
+};
+var COMMON_OK_LINE='أساس النظام المشترك للكل: أرز وبطاطس وفريك وقلقاس، سمن بلدي وزبدة وقشطة وزيت زيتون، جبن مطبوخ وشيدر وموتزاريلا ورومي، توست الردة/الحبة الكاملة، وفواكه مسموحة (موز وعنب وتين وفراولة وتفاح مقشر) — والتفاصيل اللي فوقها هي اللي بتتغير حسب مرضك وعمرك.';
+var COMMON_NO_LINE='ممنوعات النظام العامة للكل: البيض بكل أشكاله، الفراخ وكل الدواجن، الفول والعدس وكل البقوليات، اللبن الطازج والزبادي والجبنة البيضاء والقريش، العيش الأبيض والمكرونة وكل الدقيق الأبيض، الجمبري والسبيط، الخضار النيء، البطيخ والشمام، الزيوت النباتية المصنعة والمشروبات الغازية.';
+var sessionPlan=null;
 function buildPlan(age,condKey,notes){
   var c=CONDITIONS[condKey]||CONDITIONS.general;
+  var ap=ageProfileFor(age);
+  var allowed=c.allowedD.concat(ap.allowed).concat([COMMON_OK_LINE]);
+  var forbidden=c.forbiddenD.concat(ap.forbidden).concat([COMMON_NO_LINE]);
+  var meals=c.mealsD.slice();
+  var diseaseNotes=c.notesD.slice();
+  var ageNotes=ap.notes.slice();
   return {age:age||'', cond:condKey, condLabel:c.label, notes:notes||'',
-    focus:c.focus, extra:c.extra, fast:c.fast, meals:planMealsFor(condKey).map(function(m){return m.t;}),
+    ageGroup:ap.id, ageLabel:ap.label,
+    allowed:allowed, forbidden:forbidden, meals:meals, mealExtra:ap.mealExtra,
+    fastDisease:c.fastD, fastAge:ap.fast, fast:c.fastD+' '+ap.fast,
+    diseaseNotes:diseaseNotes, ageNotes:ageNotes,
+    /* kept for older saved-plan rendering */
+    focus:c.allowedD, extra:diseaseNotes.concat(ageNotes),
     createdAt:new Date().toLocaleDateString('ar-EG')};
 }
+function planLists(p){
+  /* Normalize new and legacy saved plans into display lists */
+  if(p.allowed&&p.forbidden){
+    return {allowed:p.allowed, forbidden:p.forbidden, meals:p.meals||[], mealExtra:p.mealExtra||'',
+      fastDisease:p.fastDisease||p.fast||'', fastAge:p.fastAge||'',
+      diseaseNotes:p.diseaseNotes||p.extra||[], ageNotes:p.ageNotes||[],
+      ageLabel:p.ageLabel||''};
+  }
+  var c=CONDITIONS[p.cond]||CONDITIONS.general;
+  var ap=p.age?ageProfileFor(p.age):AGE_PROFILES.young;
+  return {allowed:(p.focus&&p.focus.length?p.focus:c.allowedD).concat(ap.allowed).concat([COMMON_OK_LINE]),
+    forbidden:c.forbiddenD.concat(ap.forbidden).concat([COMMON_NO_LINE]),
+    meals:p.meals||c.mealsD, mealExtra:ap.mealExtra,
+    fastDisease:p.fast||c.fastD, fastAge:ap.fast,
+    diseaseNotes:p.extra&&p.extra.length?p.extra:c.notesD, ageNotes:ap.notes,
+    ageLabel:p.ageLabel||ap.label};
+}
 function planHTML(p){
-  var ageNote='';
-  if(p.age&&+p.age>=60) ageNote='<p>⚠️ سنك فوق الستين: أي تغيير غذائي يكون بمتابعة طبيبك، ومتقلّلش أكلك فجأة.</p>';
-  if(p.age&&+p.age<18) ageNote='<p>⚠️ سنك أقل من ١٨ سنة: النظام ده للبالغين — متطبّقش أي منع غذائي من غير إشراف طبيب أطفال.</p>';
+  var L=planLists(p);
+  var isSupporter=myUserDoc.supportStatus==='supporter';
+  var ageWarn='';
+  if(p.age&&+p.age>=60) ageWarn='<p style="margin:6px 0 0">⚠️ <b>فوق الستين:</b> راجع طبيبك قبل أي تغيير في أكلك أو صيامك، ومتقلّلش أكلك فجأة أبدًا.</p>';
+  if(p.age&&+p.age<18) ageWarn='<p style="margin:6px 0 0">⚠️ سنك أقل من ١٨ سنة: النظام ده للبالغين — متطبّقش أي منع غذائي من غير إشراف طبيب أطفال.</p>';
+  var pdfBtn=isSupporter
+    ? '<button type="button" class="btn btn-g" id="planPdfBtn" style="width:100%;font-size:1.15rem;padding:16px 18px;margin-top:14px">⬇️ حمّل خطتك PDF</button><p class="small muted" style="text-align:center;margin:6px 0 0">بيتنزّل ملف خطتك على موبايلك على طول — افتحه واطبعه أو احفظه PDF من الطباعة.</p>'
+    : '<button type="button" class="btn" id="planPdfLockedBtn" style="width:100%;font-size:1.12rem;padding:16px 18px;margin-top:14px;background:var(--goldbg);color:var(--amber);border:2px dashed var(--gold)">🔒 ادعم بـ 100 جنيه لتحميل خطتك PDF</button>';
   var h='<div class="card" style="border:2px solid var(--green2)"><h2>🌿 نظامك المخصص — '+escHtml(p.condLabel)+(p.age?' · سن '+arNum(p.age):'')+'</h2>'
-   +'<p class="small muted" style="margin:0">اتعمل بتاريخ '+escHtml(p.createdAt)+' — دليل إرشادي حسب نظام الطيّبات، مش تشخيص طبي.</p>'+ageNote
-   +'<div class="plan-sec"><h3>✅ المسموح لحالتك</h3><ul>'+BASE_OK.map(function(x){return '<li>'+x+'</li>';}).join('')+p.focus.map(function(x){return '<li><b>'+x+'</b></li>';}).join('')+'</ul></div>'
-   +'<div class="plan-sec"><h3>❌ الممنوع لحالتك</h3><ul>'+BASE_NO.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'
-   +'<div class="plan-sec"><h3>🍽️ وجبات مقترحة لحالتك</h3><ul>'+p.meals.map(function(x){return '<li>'+escHtml(x)+'</li>';}).join('')+'</ul></div>'
-   +'<div class="plan-sec"><h3>🌙 إرشادات الصيام لحالتك</h3><p style="margin:0">'+p.fast+'</p></div>'
-   +'<div class="plan-sec"><h3>📌 ملحوظات حالتك</h3><ul>'+p.extra.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'
+   +'<p class="small muted" style="margin:0">اتعمل بتاريخ '+escHtml(p.createdAt)+' — دليل إرشادي حسب نظام الطيّبات، مش تشخيص طبي.</p>'
+   +'<p style="margin:8px 0 0"><span class="badge badge-ok">حالتك: '+escHtml(p.condLabel)+'</span> <span class="badge badge-meal">فئتك العمرية: '+escHtml(L.ageLabel||'أقل من 40 سنة')+'</span></p>'
+   +ageWarn
+   +'<div class="plan-sec"><h3>✅ المسموح لحالتك — حسب مرضك وعمرك</h3><ul>'+L.allowed.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'
+   +'<div class="plan-sec"><h3>❌ الممنوع لحالتك — حسب مرضك وعمرك</h3><ul>'+L.forbidden.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'
+   +'<div class="plan-sec"><h3>🍽️ وجبات مقترحة لحالتك</h3><ul>'+L.meals.map(function(x){return '<li>'+escHtml(x)+'</li>';}).join('')+'</ul>'+(L.mealExtra?'<p style="margin:6px 0 0"><b>تعديل الوجبات لعمرك:</b> '+escHtml(L.mealExtra)+'</p>':'')+'</div>'
+   +'<div class="plan-sec"><h3>🌙 إرشادات الصيام لحالتك</h3><p style="margin:0 0 6px">'+L.fastDisease+'</p>'+(L.fastAge?'<p style="margin:0"><b>تعديل الصيام لفئتك العمرية ('+escHtml(L.ageLabel)+'):</b> '+L.fastAge+'</p>':'')+'</div>'
+   +'<div class="plan-sec"><h3>📌 ملحوظات خاصة بمرضك ('+escHtml(p.condLabel)+')</h3><ul>'+L.diseaseNotes.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'
+   +(L.ageNotes.length?'<div class="plan-sec"><h3>📌 ملحوظات خاصة بعمرك ('+escHtml(L.ageLabel)+')</h3><ul>'+L.ageNotes.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>':'')
    +'<div class="warn-big" style="margin-bottom:0"><b>افتكر دايمًا:</b> الكلام ده إرشادي من نظام الطيّبات — <b>لا يغني عن استشارة الطبيب، ولا توقف أي دواء موصوف</b>، وإيقاف الإنسولين لمرضى السكري من النوع الأول قاتل.</div>'
-   +'</div>'
-   +'<div class="ipay-box"><p style="margin:0 0 4px"><b>لو بنساعدك ادعمنا علشان نكمل</b> 💚</p><p class="small muted" style="margin:0 0 6px">١٠٠ جنيه مرة واحدة على إنستا باي — أقل من تمن أكلة برّه — وبتخلي التطبيق مجاني لغيرك.</p><div class="addr">magdygaper22</div><br><a class="btn btn-g" href="'+PAYMENT_LINK+'" target="_blank" rel="noopener" style="margin-top:10px">💳 ادفع عبر إنستا باي — ١٠٠ جنيه</a> <button type="button" class="btn btn-gold" data-goto="support" style="margin-top:10px">افتح صفحة «ادعمنا»</button></div>'
-   +(myUserDoc.supportStatus==='supporter'
-      ? '<button type="button" class="btn btn-g" id="planPdfBtn" style="width:100%">⬇️ حمّل خطتي (ملف جاهز للطباعة وحفظه PDF)</button>'
-      : '<p class="small muted" style="text-align:center">⭐ الداعمون يقدروا يحمّلوا الخطة دي كملف جاهز للطباعة وحفظه PDF — ادعم التطبيق من صفحة «ادعمنا» وارجع حمّلها.</p>');
+   +pdfBtn
+   +'<div class="ipay-box" style="margin-bottom:0"><p style="margin:0 0 4px"><b>لو بنساعدك ادعمنا علشان نكمل</b> 💚</p><p class="small muted" style="margin:0 0 6px">١٠٠ جنيه مرة واحدة على إنستا باي — أقل من تمن أكلة برّه — وبتخلي التطبيق مجاني لغيرك.</p><div class="addr">magdygaper22</div><br><a class="btn btn-g" href="'+PAYMENT_LINK+'" target="_blank" rel="noopener" style="margin-top:10px">💳 ادفع عبر إنستا باي — ١٠٠ جنيه</a> <button type="button" class="btn btn-gold" data-goto="support" style="margin-top:10px">افتح صفحة «ادعمنا»</button></div>'
+   +'</div>';
   return h;
 }
 function currentPlan(){ return (currentUser&&myUserDoc.plan)?myUserDoc.plan:sessionPlan; }
@@ -2873,6 +2955,8 @@ function renderPlanResult(){
   box.innerHTML=p?planHTML(p):'';
   var pb=document.getElementById('planPdfBtn');
   if(pb) pb.addEventListener('click',downloadPlanPdf);
+  var lb=document.getElementById('planPdfLockedBtn');
+  if(lb) lb.addEventListener('click',function(){ go('support'); });
   box.querySelectorAll('[data-goto]').forEach(function(b){ b.addEventListener('click',function(){ go(b.dataset.goto); }); });
 }
 function renderSavedPlan(){ renderPlanResult(); }
@@ -2887,25 +2971,38 @@ function renderPlanReminder(){
 }
 function downloadPlanPdf(){
   var p=currentPlan(); if(!p)return;
-  var body='<h1>نظامي المخصص — الطيّبات ('+escHtml(p.condLabel)+(p.age?' · سن '+p.age:'')+')</h1>'
-   +'<p>دليل إرشادي حسب نظام د. ضياء العوضي — مش تشخيص طبي. لا توقف أي دواء موصوف أبدًا، وإيقاف الإنسولين لمرضى السكري من النوع الأول قاتل.</p>'
-   +'<h3>المسموح لحالتك</h3><ul>'+BASE_OK.concat(p.focus).map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'
-   +'<h3>الممنوع لحالتك</h3><ul>'+BASE_NO.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'
-   +'<h3>وجبات مقترحة</h3><ul>'+p.meals.map(function(x){return '<li>'+escHtml(x)+'</li>';}).join('')+'</ul>'
-   +'<h3>إرشادات الصيام</h3><p>'+p.fast+'</p>'
-   +'<h3>ملحوظات حالتك</h3><ul>'+p.extra.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'
-   +'<p style="color:#666;font-size:.85em">اتعمل من تطبيق الطيّبات بتاريخ '+escHtml(p.createdAt)+' — افتح الملف ده في المتصفح واطبعه أو احفظه PDF من قائمة الطباعة.</p>';
-  var doc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>نظامي المخصص — الطيّبات</title><style>body{font-family:Tahoma,Arial,sans-serif;line-height:1.9;color:#17352b;max-width:720px;margin:24px auto;padding:0 18px}h1{color:#0e7a5f}h3{color:#0e7a5f;margin-top:20px}ul{margin:4px 0}</style></head><body>'+body+'</body></html>';
+  if(myUserDoc.supportStatus!=='supporter'){ go('support'); return; }
+  var L=planLists(p);
+  var body='<h1>نظامي المخصص — الطيّبات ('+escHtml(p.condLabel)+(p.age?' · سن '+p.age:'')+' · '+escHtml(L.ageLabel||'')+')</h1>'
+   +'<p>دليل إرشادي حسب نظام د. ضياء العوضي — مش تشخيص طبي. لا توقف أي دواء موصوف أبدًا، وإيقاف الإنسولين لمرضى السكري من النوع الأول قاتل. راجع طبيبك قبل أي تغيير.</p>'
+   +'<h3>المسموح لحالتك — حسب مرضك وعمرك</h3><ul>'+L.allowed.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'
+   +'<h3>الممنوع لحالتك — حسب مرضك وعمرك</h3><ul>'+L.forbidden.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'
+   +'<h3>وجبات مقترحة لحالتك</h3><ul>'+L.meals.map(function(x){return '<li>'+escHtml(x)+'</li>';}).join('')+'</ul>'
+   +(L.mealExtra?'<p><b>تعديل الوجبات لعمرك:</b> '+escHtml(L.mealExtra)+'</p>':'')
+   +'<h3>إرشادات الصيام لحالتك</h3><p>'+L.fastDisease+'</p>'+(L.fastAge?'<p><b>تعديل الصيام لفئتك العمرية:</b> '+L.fastAge+'</p>':'')
+   +'<h3>ملحوظات خاصة بمرضك</h3><ul>'+L.diseaseNotes.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'
+   +(L.ageNotes.length?'<h3>ملحوظات خاصة بعمرك ('+escHtml(L.ageLabel)+')</h3><ul>'+L.ageNotes.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>':'')
+   +'<p style="color:#666;font-size:.85em">اتعمل من تطبيق الطيّبات بتاريخ '+escHtml(p.createdAt)+' — لحفظ الملف ده PDF: افتحه في متصفح كروم، ومن قائمة المتصفح (⋮) اختار «طباعة» وبعدين «حفظ كـ PDF».</p>';
+  var doc='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>نظامي المخصص — الطيّبات</title><style>body{font-family:Tahoma,Arial,sans-serif;line-height:1.9;color:#17352b;max-width:720px;margin:24px auto;padding:0 18px}h1{color:#0e7a5f;font-size:1.5rem}h3{color:#0e7a5f;margin-top:20px}ul{margin:4px 0}</style></head><body>'+body+'</body></html>';
+  var downloaded=false;
   try{
     var blob=new Blob([doc],{type:'text/html;charset=utf-8'});
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
     a.href=url; a.download='tayyibat-my-plan.html';
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){URL.revokeObjectURL(url);},4000);
-    toast('نزل ملف خطتك — افتحه واطبعه أو احفظه PDF 🌿');
-  }catch(e){
-    toast('تعذّر تنزيل الملف من المتصفح ده — جرّب متصفح كروم.');
+    setTimeout(function(){URL.revokeObjectURL(url);},6000);
+    downloaded=true;
+    toast('نزل ملف خطتك على موبايلك — افتحه في كروم واحفظه PDF من قائمة المتصفح ← طباعة 🌿');
+  }catch(e){ downloaded=false; }
+  if(!downloaded){
+    /* Fallback for browsers where blob download is blocked: open the plan file in a new tab,
+       where the user saves it as PDF from the browser's own menu (Print → Save as PDF) */
+    try{
+      var w=window.open('','_blank');
+      if(w){ w.document.open(); w.document.write(doc); w.document.close(); w.focus(); toast('اتفتحت خطتك في صفحة جديدة — من قائمة المتصفح اختار «طباعة» ← «حفظ كـ PDF».'); return; }
+    }catch(e){}
+    toast('تعذّر تنزيل الملف من المتصفح ده — جرّب متصفح كروم على الموبايل.');
   }
 }
 document.getElementById('planMakeBtn').addEventListener('click',function(){
@@ -3002,9 +3099,16 @@ function renderSupportState(){
 }
 function renderAdminSupport(){
   var card=document.getElementById('adminSupportCard'); if(!card)return;
-  var isOwner=currentUser&&currentUser.email===OWNER_EMAIL;
+  /* Owner-only: this section is visible exclusively to the app owner's account */
+  var isOwner=!!(currentUser&&currentUser.email&&OWNER_EMAIL&&currentUser.email.toLowerCase()===OWNER_EMAIL.toLowerCase());
   card.style.display=isOwner?'':'none';
-  if(!isOwner||!FB.ok)return;
+  card.setAttribute('aria-hidden',isOwner?'false':'true');
+  if(!isOwner){
+    var l0=document.getElementById('adminSupportList'); if(l0) l0.innerHTML='';
+    var c0=document.getElementById('adminSupportCount'); if(c0) c0.textContent='';
+    return;
+  }
+  if(!FB.ok)return;
   var list=document.getElementById('adminSupportList');
   var countEl=document.getElementById('adminSupportCount');
   var rows=[];
