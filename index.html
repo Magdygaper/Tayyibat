@@ -2684,12 +2684,18 @@ function handlePending(raw){
   return true;
 }
 
-/* ================= AI BRAIN — Firebase AI Logic (Gemini) =================
-   Primary brain: Gemini via Firebase AI Logic. If the SDK endpoint fails,
-   aiAsk falls back to a direct REST call to generativelanguage.googleapis.com
-   with the same Firebase API key. If both fail, aiAsk resolves null and the
-   rule-based bot answers directly with a complete answer — no interrogation. */
-var AI_MODEL='gemini-2.5-flash';
+/* ================= AI BRAIN — Gemini (dedicated API key) =================
+   Primary brain: Gemini via a direct REST call to
+   generativelanguage.googleapis.com using a dedicated Gemini API key —
+   separate from the Firebase key, which stays only for Firebase Auth and
+   Firestore. If a call fails, aiAsk retries once after a few seconds; if it
+   fails again, aiAsk resolves null and the rule-based bot answers directly
+   with a complete answer — no interrogation. */
+var AI_MODEL='gemini-3.8-flash';
+/* The Gemini key must NOT live in this static page: it is held server-side
+   and injected at build time by the server-backed build. While empty, aiAsk
+   resolves null and the rule-based bot answers directly. */
+var GEMINI_API_KEY='';
 var AI_SYSTEM_PROMPT=[
 'أنت «مساعد الطيّبات»، مساعد ذكي داخل تطبيق الطيّبات. بتتكلم بالعامية المصرية الطبيعية البسيطة — زي ما بتكلم صاحبك — وبتجاوب من قواعد نظام الطيّبات للدكتور ضياء العوضي فقط.',
 '',
@@ -2714,20 +2720,13 @@ var AI_SYSTEM_PROMPT=[
 '- لو السؤال برّه نظام الطيّبات والأكل والصحة المرتبطة بيهم، اعتذر باختصار بالعامية وقول إنك متخصص في أسئلة نظام الطيّبات.'
 ].join('\n');
 var aiHistory=[];
-function aiEndpointPaths(){
-  var pid=firebaseConfig.projectId;
-  return [
-    'https://firebasevertexai.googleapis.com/v1beta/projects/'+pid+'/models/'+AI_MODEL+':generateContent',
-    'https://firebasevertexai.googleapis.com/v1beta/projects/'+pid+'/locations/global/publishers/google/models/'+AI_MODEL+':generateContent'
-  ];
-}
 function aiAskOnce(url,body){
   return new Promise(function(resolve){
     var ctrl=('AbortController' in window)?new AbortController():null;
     var done=false;
     var timer=setTimeout(function(){ if(!done){ done=true; if(ctrl){try{ctrl.abort();}catch(e){}} resolve(null); } },15000);
     try{
-      fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':firebaseConfig.apiKey},body:JSON.stringify(body),signal:ctrl?ctrl.signal:undefined})
+      fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GEMINI_API_KEY},body:JSON.stringify(body),signal:ctrl?ctrl.signal:undefined})
       .then(function(r){ return r.ok?r.json():null; })
       .then(function(j){
         if(done) return; done=true; clearTimeout(timer);
@@ -2739,27 +2738,24 @@ function aiAskOnce(url,body){
   });
 }
 function aiRestPaths(){
-  /* Direct Gemini REST fallback (generativelanguage.googleapis.com) using the same Firebase web API key */
+  /* Direct Gemini REST (generativelanguage.googleapis.com) with the dedicated Gemini key */
   return [
-    'https://generativelanguage.googleapis.com/v1beta/models/'+AI_MODEL+':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent'
+    'https://generativelanguage.googleapis.com/v1beta/models/'+AI_MODEL+':generateContent'
   ];
 }
 function aiAsk(userText){
-  if(typeof fetch==='undefined'||typeof firebaseConfig==='undefined'||!firebaseConfig.apiKey) return Promise.resolve(null);
+  if(typeof fetch==='undefined'||!GEMINI_API_KEY) return Promise.resolve(null);
   var contents=aiHistory.slice(-8).concat([{role:'user',parts:[{text:userText}]}]);
   var body={systemInstruction:{parts:[{text:AI_SYSTEM_PROMPT}]},contents:contents,generationConfig:{temperature:0.4,maxOutputTokens:900}};
-  /* 1) Primary: Firebase AI Logic (Vertex AI endpoint for this project) */
-  var chain=Promise.resolve(null);
-  aiEndpointPaths().forEach(function(u){
-    chain=chain.then(function(t){ return t||aiAskOnce(u,body); });
+  var url=aiRestPaths()[0];
+  /* 1) First attempt: direct Gemini REST with the dedicated Gemini key */
+  var chain=aiAskOnce(url,body);
+  /* 2) On any failure (service pressure or any error), wait a few seconds and retry once */
+  chain=chain.then(function(t){
+    if(t) return t;
+    return new Promise(function(res){ setTimeout(res,3000); }).then(function(){ return aiAskOnce(url,body); });
   });
-  /* 2) Fallback: direct REST to generativelanguage.googleapis.com with the same key */
-  aiRestPaths().forEach(function(u){
-    chain=chain.then(function(t){ return t||aiAskOnce(u,body); });
-  });
-  /* 3) If both fail, resolve null → the rule-based bot answers directly with a complete answer */
+  /* 3) If the retry also fails, resolve null → the rule-based bot answers directly with a complete answer */
   return chain.then(function(t){
     if(t){
       aiHistory.push({role:'user',parts:[{text:userText}]});
@@ -2851,7 +2847,7 @@ function sendChat(text){
   addMsg('<p>'+escHtml(q)+'</p>','user');
   chatInput.value='';
   var t=addMsg('<i></i><i></i><i></i>','bot typing');
-  /* Gemini (Firebase AI Logic) is the primary brain; the rule-based bot is the fallback */
+  /* Gemini (dedicated key) is the primary brain; the rule-based bot is the fallback */
   aiAsk(q).then(function(ans){
     t.remove();
     if(ans){ addMsg(aiTextToHtml(ans),'bot'); return; }
