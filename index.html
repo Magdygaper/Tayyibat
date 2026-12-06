@@ -1546,6 +1546,13 @@ function closeVideoModal(){
 }
 document.getElementById('videoModalClose').addEventListener('click',closeVideoModal);
 document.getElementById('videoModal').addEventListener('click',function(e){if(e.target===this)closeVideoModal();});
+/* ---- Arabic-Indic digits — defined up here, before ANY use: the guest
+   video note below calls arNum() at load time, and every renderer in the
+   later scripts depends on it. (It used to sit down in the Hijri section;
+   calling it before that assignment ran threw and killed all dynamic
+   rendering on the page.) ---- */
+var ARNUM='٠١٢٣٤٥٦٧٨٩';
+function arNum(n){return String(n).replace(/[0-9]/g,function(d){return ARNUM[+d];});}
 /* ---- guest video limit: 3 free plays per device, then a login lock ----
    The counter lives in localStorage on the guest's own device. Signed-in
    users are never counted and watch without limits. Every playback entry
@@ -1705,8 +1712,8 @@ if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.sta
 }
 
 /* ================= HIJRI + FASTING ENGINE ================= */
-var ARNUM='٠١٢٣٤٥٦٧٨٩';
-function arNum(n){return String(n).replace(/[0-9]/g,function(d){return ARNUM[+d];});}
+/* ARNUM/arNum are defined earlier in this script (above the guest video
+   limit) because renderers call arNum() before this point is reached. */
 var hijriFmt=new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'});
 var hijriParts=new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{day:'numeric',month:'numeric',year:'numeric'});
 function hijriOf(date){
@@ -2436,6 +2443,7 @@ document.querySelectorAll('[data-seg]').forEach(function(b){b.addEventListener('
 })();
 function renderFoods(){
   var q=normalize(document.getElementById('foodSearch').value);
+  var qBare=(q.indexOf('ال')===0&&q.length>3)?q.slice(2):q; /* «البيض» تلاقي «بيض» زي الفاحص */
   var list=document.getElementById('foodList');list.innerHTML='';
   var any=false;
   CATS.forEach(function(c){
@@ -2444,7 +2452,7 @@ function renderFoods(){
     c.names.forEach(function(n){
       var e=foodEntry(n);if(!e)return;
       if(e.s!==curSeg)return;
-      if(q&&normalize(e.n.join(' ')).indexOf(q)===-1)return;
+      if(q&&normalize(e.n.join(' ')).indexOf(q)===-1&&normalize(e.n.join(' ')).indexOf(qBare)===-1)return;
       items.push({name:n,e:e});
     });
     if(!items.length)return;
