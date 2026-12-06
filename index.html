@@ -22,6 +22,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+<!-- Google Analytics (gtag.js) — قياس G-234F4DGN2D، تتبّع مشاهدات الصفحات مفعّل -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-234F4DGN2D"></script>
+<script>
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());
+gtag('config','G-234F4DGN2D');
+</script>
 <style>
 :root{
   color-scheme:light;
@@ -1154,7 +1162,7 @@ main{padding-bottom:128px}
     <p style="margin:0 0 8px">• <b>لو سجّلت دخول:</b> اسمك، إيميلك، وصورتك لو رفعتها. الباسورد مش بيتخزن عندنا – بيتحفظ مشفّر عند خدمة تسجيل الدخول.</p>
     <p style="margin:0 0 8px">• <b>لو دخلت بحساب جوجل:</b> الاسم والإيميل والصورة اللي جوجل بيبعتها، وبس.</p>
     <p style="margin:0 0 8px">• <b>اللي بتكتبه إنت:</b> بوستات الوجبات، التصويتات، التعليقات، تقييمات الالتزام، والنظام المخصص (السن والحالة).</p>
-    <p style="margin:0">• <b>من غير حساب:</b> الاختيارات البسيطة زي حجم الخط بتتحفظ على جهازك بس — ومفيش أي تتبّع للزوار اللي من غير حساب: مش بنعرف مين دخل ولا اتصفّح إيه.</p>
+    <p style="margin:0">• <b>من غير حساب:</b> الاختيارات البسيطة زي حجم الخط بتتحفظ على جهازك بس. والتطبيق بيعدّ الزيارات والتثبيتات كأرقام إجمالية مجهولة بس — من غير أي بيانات شخصية ومن غير ما نعرف هوية الزائر ولا اتصفّح إيه.</p>
   </div>
   <div class="card">
     <h2>مين بيشوف إيه؟</h2>
@@ -1240,6 +1248,8 @@ main{padding-bottom:128px}
         <div class="stat-box"><b id="statSupporters">…</b><span>الداعمون</span></div>
         <div class="stat-box"><b id="statPending">…</b><span>طلبات دعم بانتظار التأكيد</span></div>
         <div class="stat-box"><b id="statMessages">…</b><span>رسائل «تواصل معنا»</span></div>
+        <div class="stat-box"><b id="statVisits">…</b><span>عدد الزيارات</span></div>
+        <div class="stat-box"><b id="statInstalls">…</b><span>عدد التثبيتات</span></div>
       </div>
       <p class="small muted" id="statNote" style="margin:10px 0 0" role="status"></p>
     </div>
@@ -1521,9 +1531,32 @@ if('serviceWorker' in navigator){
 }
 var deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
+
+/* ================= VISIT / INSTALL COUNTERS — عدّاد الزيارات والتثبيتات =================
+   Anonymous aggregate counters in Firestore doc stats/global. Every write is
+   fire-and-forget: if it is rejected (e.g. rules not updated yet) the app
+   keeps working normally and nothing breaks. */
+function bumpStat(field){
+  try{
+    if(typeof FB==='undefined'||!FB.ok||!FB.db||typeof firebase==='undefined') return;
+    var data={}; data[field]=firebase.firestore.FieldValue.increment(1);
+    FB.db.collection('stats').doc('global').set(data,{merge:true}).catch(function(){});
+  }catch(e){}
+}
+function countVisitOnce(){
+  /* once per session — sessionStorage keeps a single open from counting twice */
+  var counted=false;
+  try{
+    counted=!!sessionStorage.getItem('tayyibat_visit_counted');
+    if(!counted) sessionStorage.setItem('tayyibat_visit_counted','1');
+  }catch(e){}
+  if(!counted) bumpStat('visits');
+}
 window.addEventListener('appinstalled',function(){
   deferredPrompt=null;
   var c=document.getElementById('installCard'); if(c) c.style.display='none';
+  bumpStat('installs');
+  try{ if(typeof gtag==='function') gtag('event','app_installed'); }catch(e){}
 });
 document.getElementById('installBtn').addEventListener('click',function(){
   if(deferredPrompt){
@@ -1803,6 +1836,7 @@ function initFirebase(){
     FB.auth=firebase.auth();
     FB.db=firebase.firestore();
     FB.ok=true;
+    countVisitOnce();
   }catch(e){
     if(dot) dot.className='sync-dot off';
     setAuthMsg('تعذّر الاتصال بمشروع Firebase — حاول تاني بعد شوية.',false);
@@ -4910,6 +4944,12 @@ function renderAdminStats(){
   FB.db.collection('contactMessages').get().then(function(snap){
     setNum('statMessages',snap.size);
   }).catch(function(){ setNum('statMessages',null); });
+  /* visits + installs — anonymous aggregate counters from stats/global */
+  FB.db.collection('stats').doc('global').get().then(function(doc){
+    var d=doc.exists?(doc.data()||{}):{};
+    setNum('statVisits',d.visits||0);
+    setNum('statInstalls',d.installs||0);
+  }).catch(function(){ setNum('statVisits',null); setNum('statInstalls',null); });
 }
 renderAdminStats();
 
