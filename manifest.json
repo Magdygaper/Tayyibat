@@ -1,0 +1,27 @@
+{
+  "name": "تطبيق الطيّبات",
+  "short_name": "الطيّبات",
+  "description": "كل نظام الطيبات في تطبيق واحد: قواعد اليوم والصيام، المكتبة، المسموحات والممنوعات بالصور، وجبات اليوم، عائلتنا، تقييم الالتزام، ومساعد الطيّبات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f6f4",
+  "theme_color": "#0e7a5f",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
