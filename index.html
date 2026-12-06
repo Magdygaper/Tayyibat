@@ -3324,7 +3324,13 @@ function handlePending(raw){
    the full 180 seconds elapse with no answer does aiAsk resolve null and
    the rule-based bot answer directly with a complete answer — no
    interrogation. A visible «ثواني بفكر...» thinking indicator stays on
-   screen for the whole wait so the user knows the bot is still working. */
+   screen for the whole wait so the user knows the bot is still working.
+   Response handling: aiExtractText accepts every response shape the
+   endpoint returns (plain, wrapped, chunked, thought parts) instead of
+   only candidates[0].content.parts, and maxOutputTokens is 4096 so the
+   model's default thinking can no longer starve the visible answer —
+   the two reasons a successful (200) call used to be discarded and the
+   canned reply shown instead of the live AI answer. */
 var AI_MODEL='gemini-3.8-flash';
 var AI_SYSTEM_PROMPT=[
 'أنت «مساعد الطيّبات»، مساعد ذكي داخل تطبيق الطيّبات. بتتكلم بالعامية المصرية الطبيعية البسيطة — زي ما بتكلم صاحبك — وبتجاوب من قواعد نظام الطيّبات للدكتور ضياء العوضي فقط.',
@@ -3347,7 +3353,7 @@ var AI_SYSTEM_PROMPT=[
 '- ممنوع منعًا باتًا تأمر أو تنصح أو تلمّح لأي حد إنه يوقف أو يقلّل أو يغيّر أي دواء — وأي كلام يمس الأدوية لازم يختم بـ«ده قرار طبيبك المعالج فقط». وإيقاف الإنسولين لمرضى سكري النوع الأول قاتل — حذّر منه لو الموضوع اتفتح.',
 '- في آخر أي رد فيه كلام عن عرض أو حالة صحية، انصح دايمًا باستشارة الطبيب — وخصوصًا مع السكري والضغط والقلب والحمل والرضاعة والأطفال، أو أي عرض شديد أو مستمر أو بيزيد.',
 '- وضّح عند اللزوم إن الكلام ده توثيق لرأي د. ضياء العوضي ونظام الطيّبات، مش حقيقة طبية محسومة ولا بديل عن الطبيب.',
-'- لو السؤال برّه نظام الطيّبات والأكل والصحة المرتبطة بيهم، اعتذر باختصار بالعامية وقول إنك متخصص في أسئلة نظام الطيّبات.'
+'- لو السؤال برّه نظام الطيّبات والأكل والصحة (سؤال عام زي معلومة أو حساب أو ترجمة)، جاوب عليه عادي وباختصار وبالعامية زي أي مساعد ذكي — إجابة صحيحة ومباشرة من غير اعتذار ومن غير ما ترفض — وبعدها ذكّر اللي بيكلمك بلطف إن تخصصك الأساسي أسئلة نظام الطيّبات والأكل، من غير ما تخلي التذكرة دي هي الإجابة نفسها.'
 ].join('\n');
 var aiHistory=[];
 function aiAppCheckToken(){
@@ -3372,6 +3378,53 @@ function aiAuthHeader(){
     }catch(e){ resolve(null); }
   });
 }
+function aiExtractText(j){
+  /* Pull the model's visible answer out of a generateContent response.
+     The old code read ONLY j.candidates[0].content.parts[].text, so a
+     response Google counted as a success (HTTP 200) was thrown away
+     whenever its shape differed even slightly — a candidate with no
+     content object (e.g. finishReason MAX_TOKENS), a response wrapped
+     in a `response` field, or chunked/streamed parts — and the user saw
+     the canned fallback instead of the live answer. This extractor
+     accepts every shape the endpoint actually returns: a plain object,
+     a {response:{...}} wrapper, an array of stream chunks, a candidate
+     whose content is a string or a single part object, and it skips
+     thought parts (using them only if nothing else carries text). */
+  var out=[],thoughts=[];
+  function fromParts(parts){
+    if(!parts) return;
+    if(typeof parts==='string'){ out.push(parts); return; }
+    if(!Array.isArray(parts)) parts=[parts];
+    for(var i=0;i<parts.length;i++){
+      var p=parts[i]; if(!p) continue;
+      if(typeof p==='string'){ out.push(p); continue; }
+      if(typeof p.text==='string'&&p.text){
+        if(p.thought===true) thoughts.push(p.text); else out.push(p.text);
+      }
+    }
+  }
+  function fromCandidates(cands){
+    if(!Array.isArray(cands)) return;
+    for(var i=0;i<cands.length;i++){
+      var c=cands[i]; if(!c) continue;
+      var content=c.content;
+      if(typeof content==='string'){ out.push(content); continue; }
+      if(content) fromParts(content.parts);
+    }
+  }
+  function walk(node){
+    if(!node) return;
+    if(Array.isArray(node)){ for(var i=0;i<node.length;i++) walk(node[i]); return; }
+    if(typeof node!=='object') return;
+    if(Array.isArray(node.candidates)) fromCandidates(node.candidates);
+    if(node.response) walk(node.response);
+    if(typeof node.text==='string'&&node.text&&!node.candidates) out.push(node.text);
+  }
+  try{ walk(j); }catch(e){}
+  var txt=out.join('').trim();
+  if(!txt) txt=thoughts.join('').trim();
+  return txt?txt:null;
+}
 function aiAskOnce(body,timeoutMs){
   /* timeoutMs is the remaining budget of the overall 180-second AI wait */
   var waitMs=(typeof timeoutMs==='number'&&timeoutMs>0)?timeoutMs:180000;
@@ -3390,9 +3443,7 @@ function aiAskOnce(body,timeoutMs){
           .then(function(r){ return r.ok?r.json():null; })
           .then(function(j){
             if(done) return; done=true; clearTimeout(timer);
-            var txt=null;
-            try{ txt=j.candidates[0].content.parts.map(function(p){return p.text||'';}).join(''); }catch(e){}
-            resolve(txt&&txt.trim()?txt.trim():null);
+            resolve(aiExtractText(j));
           }).catch(function(){ if(!done){ done=true; clearTimeout(timer); resolve(null); } });
         }catch(e){ if(!done){ done=true; clearTimeout(timer); resolve(null); } }
       });
@@ -3408,7 +3459,13 @@ var AI_WAIT_MS=180000; /* 3 minutes total waiting for the AI before any fallback
 function aiAsk(userText){
   if(typeof fetch==='undefined'||!FB.appCheck) return Promise.resolve(null);
   var contents=aiHistory.slice(-8).concat([{role:'user',parts:[{text:userText}]}]);
-  var body={systemInstruction:{parts:[{text:AI_SYSTEM_PROMPT}]},contents:contents,generationConfig:{temperature:0.4,maxOutputTokens:900}};
+  /* maxOutputTokens must leave room for BOTH the model's built-in
+     thinking (Gemini 3 thinks by default and thinking tokens count
+     against this cap) and the visible Arabic answer: at the old 900 cap
+     a call could finish with finishReason MAX_TOKENS and a candidate
+     carrying no answer text at all — a 200 at Google that the app then
+     mistook for a failure and replaced with the canned reply. */
+  var body={systemInstruction:{parts:[{text:AI_SYSTEM_PROMPT}]},contents:contents,generationConfig:{temperature:0.4,maxOutputTokens:4096}};
   var startedAt=Date.now();
   function remainingMs(){ return AI_WAIT_MS-(Date.now()-startedAt); }
   /* 1) First attempt: Firebase AI Logic with an App Check token — it may
