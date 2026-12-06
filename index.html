@@ -309,16 +309,14 @@ main{padding-bottom:118px}
 .tabbar .center{color:var(--muted)}
 .tabbar .center.on{color:var(--green)}
 
-/* ---------- chat ---------- */
-.chat-panel{position:fixed;top:10px;bottom:calc(104px + env(safe-area-inset-bottom));left:10px;right:10px;z-index:60;width:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden}
-.chat-panel.open{display:flex}
-@media(min-width:820px){.chat-panel{top:22px;bottom:calc(112px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);width:min(780px,calc(100vw - 56px))}}
+/* ---------- chat (صفحة كاملة جوه التطبيق، مش نافذة عائمة) ---------- */
+#view-chat.active{display:flex;flex-direction:column;position:fixed;inset:0;z-index:45;background:var(--bg);padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+#view-chat .chat-msgs{min-height:0}
 .chat-head{background:linear-gradient(135deg,var(--head1),var(--head2));color:#fff;padding:13px 16px;display:flex;align-items:center;gap:10px}
 .chat-head b{font-family:'Cairo';font-size:1.05rem}
 .chat-head span{display:block;font-size:.78rem;opacity:.9;font-weight:400}
 .chat-head button{margin-inline-start:auto;background:rgba(255,255,255,.18);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:1.05rem}
 .chat-head .chat-clear{margin-inline-start:auto;width:auto;height:auto;border-radius:999px;padding:8px 14px;font-size:.85rem;font-weight:800;font-family:inherit;white-space:nowrap}
-.chat-head #chatClose{margin-inline-start:0}
 .chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;background:var(--bg)}
 .msg{max-width:88%;padding:10px 14px;border-radius:16px;font-size:.94rem;line-height:1.7;overflow-wrap:anywhere}
 .msg p{margin:0 0 6px}.msg p:last-child{margin-bottom:0}
@@ -1195,17 +1193,11 @@ main{padding-bottom:128px}
     <p style="margin:0">الضيوف بيتصفحوا القوائم والوجبات والفيديوهات عادي، لكن النشر والتصويت والتعليق والتقييم بيطلبوا تسجيل دخول بالإيميل أو بحساب جوجل. ولو حابب تبدأ من الأول في التقييم، أعد التقييم نفسه — بياناتك بتفضل محفوظة في حسابك.</p>
   </div>
 </section>
-</main>
-
-<!-- add post FAB (social only) -->
-<button type="button" class="fab-add" id="fabAdd" aria-label="انشر وجبة جديدة">+</button>
-
-<!-- chat -->
-<div class="chat-panel" id="chatPanel" role="dialog" aria-label="مساعد الطيّبات">
+<!-- ================= CHAT (صفحة كاملة) ================= -->
+<section class="view" id="view-chat" aria-label="مساعد الطيّبات">
   <div class="chat-head">
     <div><b>مساعد الطيّبات</b><span>بيجاوب من كلام د. ضياء العوضي</span></div>
     <button type="button" id="chatClear" class="chat-clear">مسح المحادثة</button>
-    <button type="button" id="chatClose" aria-label="اقفل الشات">✕</button>
   </div>
   <div class="chat-msgs" id="chatMessages"></div>
   <div class="chat-chips" id="symptomChips"></div>
@@ -1214,7 +1206,11 @@ main{padding-bottom:128px}
     <button type="button" class="mic-btn" id="micBtn" aria-label="اتكلم بالصوت بدل الكتابة" title="اتكلم بالصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></button>
     <button type="button" id="chatSend">ابعت</button>
   </div>
-</div>
+</section>
+</main>
+
+<!-- add post FAB (social only) -->
+<button type="button" class="fab-add" id="fabAdd" aria-label="انشر وجبة جديدة">+</button>
 
 <!-- login gate modal -->
 <div class="modal" id="loginModal" role="dialog" aria-label="تسجيل الدخول مطلوب">
@@ -1243,7 +1239,7 @@ main{padding-bottom:128px}
 <nav class="tabbar" aria-label="التنقل الرئيسي">
   <button type="button" data-nav="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8"/><path d="M5 9.5V21h14V9.5"/></svg>الرئيسية</button>
   <button type="button" data-nav="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>المكتبة</button>
-  <button type="button" class="chat-tab" id="chatFab" aria-label="افتح مساعد الطيّبات" aria-expanded="false"><span class="chat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.6"/></svg></span><span class="chat-label">مساعد الطيّبات</span></button>
+  <button type="button" class="chat-tab" data-nav="chat" aria-label="افتح مساعد الطيّبات"><span class="chat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.6"/></svg></span><span class="chat-label">مساعد الطيّبات</span></button>
   <button type="button" data-nav="meals" class="center"><span class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 10V8.5"/><path d="M9.5 5.5h5"/><path d="M3 21h18"/></svg></span>وجبات اليوم</button>
   <button type="button" data-nav="social"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.4 3.4-5 6.5-5s5.5 1.6 6.5 5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16 15.2c2.3.3 4 1.7 4.8 4.3"/></svg>عائلتنا</button>
   <button type="button" data-nav="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5 8-5s6.5 1.4 8 5"/></svg>حسابي</button>
@@ -1262,13 +1258,15 @@ var INSTAPAY_PACKAGE = 'com.egyptianbanks.instapay';
 var INSTAPAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.egyptianbanks.instapay';
 
 /* ================= NAVIGATION ================= */
-var VIEWS=['home','library','foods','fasting','meals','social','eval','videos','account','stories','plan','support'];
-var NAVMAP={home:'home',library:'library',meals:'meals',social:'social',account:'account'};
+var VIEWS=['home','library','foods','fasting','meals','social','eval','videos','account','stories','plan','support','chat'];
+var NAVMAP={home:'home',library:'library',meals:'meals',social:'social',account:'account',chat:'chat'};
 function go(view,seg){
   VIEWS.forEach(function(v){document.getElementById('view-'+v).classList.toggle('active',v===view);});
   document.querySelectorAll('.tabbar [data-nav]').forEach(function(b){b.classList.toggle('on',NAVMAP[view]===b.dataset.nav);});
   document.getElementById('fabAdd').classList.toggle('show',view==='social');
+  document.body.style.overflow=(view==='chat')?'hidden':'';
   if(view==='foods'&&seg) setSeg(seg);
+  if(view==='chat') setTimeout(function(){ if(typeof scrollChat==='function') scrollChat(); },80);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('[data-goto]').forEach(function(b){
@@ -4652,19 +4650,8 @@ document.getElementById('copyIpayBtn').addEventListener('click',copyIpayAddress)
 </script>
 
 <script>
-/* chat panel open/close */
-(function(){
-  var fab=document.getElementById('chatFab'),panel=document.getElementById('chatPanel'),
-      closeBtn=document.getElementById('chatClose'),input=document.getElementById('chatInput');
-  function setOpen(open){
-    panel.classList.toggle('open',open);
-    fab.setAttribute('aria-expanded',open?'true':'false');
-    if(open)setTimeout(function(){ if(typeof scrollChat==='function')scrollChat(); if(input)input.focus(); },60);
-  }
-  fab.addEventListener('click',function(){setOpen(!panel.classList.contains('open'));});
-  closeBtn.addEventListener('click',function(){setOpen(false);});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false);});
-})();
+/* الشات صفحة كاملة (view-chat) — التنقّل إليها من الشريط اللي تحت
+   بيتم بدالة go() زي أي صفحة تانية، ومفيش بانل عائم خلاص. */
 </script>
 
 <!-- ================================================================
