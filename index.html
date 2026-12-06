@@ -296,9 +296,13 @@ main{padding-bottom:118px}
 
 /* ---------- bottom nav ---------- */
 .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:50;background:var(--nav);border-top:1px solid var(--line);backdrop-filter:blur(8px);padding:6px 8px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:flex-end}
-.tabbar button{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.95rem;font-weight:800;padding:8px 6px;border-radius:12px;min-width:64px}
+.tabbar button{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.95rem;font-weight:800;padding:8px 4px;border-radius:12px;min-width:0;flex:1 1 0}
 .tabbar button svg{width:32px;height:32px}
 .tabbar button.on{color:var(--green)}
+.tabbar button.chat-tab{color:var(--green);flex:1.3 1 0;margin-top:-16px}
+.tabbar button.chat-tab .chat-ic{width:54px;height:54px;flex:0 0 54px;border-radius:50%;background:linear-gradient(140deg,var(--teal),var(--green));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 14px rgba(14,122,95,.45);border:3px solid var(--bg)}
+.tabbar button.chat-tab .chat-ic svg{width:29px;height:29px}
+.tabbar button.chat-tab .chat-label{font-size:1rem;font-weight:900;line-height:1.3;text-align:center}
 .tabbar .center{margin-top:-34px}
 .tabbar .center .fab{width:68px;height:68px;border-radius:50%;background:linear-gradient(140deg,var(--teal),var(--green2));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(14,122,95,.4);border:3px solid var(--bg)}
 .tabbar .center .fab svg{width:36px;height:36px}
@@ -306,9 +310,7 @@ main{padding-bottom:118px}
 .tabbar .center.on{color:var(--green)}
 
 /* ---------- chat ---------- */
-.chat-fab{position:fixed;bottom:108px;inset-inline-start:18px;z-index:46;width:72px;height:72px;border-radius:50%;border:0;background:linear-gradient(140deg,var(--teal),var(--green));color:#fff;box-shadow:0 6px 18px rgba(14,122,95,.45);display:flex;align-items:center;justify-content:center}
-.chat-fab svg{width:36px;height:36px}
-.chat-panel{position:fixed;bottom:198px;inset-inline-start:14px;z-index:60;width:min(400px,calc(100vw - 28px));height:min(560px,calc(100dvh - 218px));background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden}
+.chat-panel{position:fixed;bottom:118px;inset-inline-start:14px;z-index:60;width:min(400px,calc(100vw - 28px));height:min(560px,calc(100dvh - 138px));background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden}
 .chat-panel.open{display:flex}
 .chat-head{background:linear-gradient(135deg,var(--head1),var(--head2));color:#fff;padding:13px 16px;display:flex;align-items:center;gap:10px}
 .chat-head b{font-family:'Cairo';font-size:1.05rem}
@@ -527,13 +529,15 @@ html[data-fontsize="xlarge"] .wrap{padding:0 14px}
 .switch input:checked + .tr::after{transform:translateX(-24px)}
 .name-form input{padding:11px 16px}
 .tabbar{padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
-.tabbar button{font-size:1.05rem;padding:7px 4px;min-width:64px;line-height:1.35}
+.tabbar button{font-size:1.05rem;padding:7px 3px;min-width:0;line-height:1.35}
 .tabbar button svg{width:32px;height:32px}
 .tabbar .center{margin-top:-30px}
 .tabbar .center .fab{width:68px;height:68px}
 .tabbar .center .fab svg{width:36px;height:36px}
-.chat-fab{width:76px;height:76px;bottom:108px}
-.chat-fab svg{width:38px;height:38px}
+.tabbar button.chat-tab .chat-ic{width:58px;height:58px;flex-basis:58px}
+.tabbar button.chat-tab .chat-ic svg{width:31px;height:31px}
+.tabbar button.chat-tab .chat-label{font-size:1.08rem}
+@media(max-width:400px){.tabbar button{font-size:.95rem;padding:7px 2px}.tabbar button svg{width:28px;height:28px}.tabbar .center .fab{width:60px;height:60px}.tabbar button.chat-tab .chat-ic{width:50px;height:50px;flex-basis:50px}.tabbar button.chat-tab .chat-label{font-size:1rem}}
 .fab-add{width:60px;height:60px;bottom:106px}
 .chat-panel{width:min(430px,calc(100vw - 20px))}
 .chat-head{padding:15px 18px}
@@ -1195,9 +1199,6 @@ main{padding-bottom:128px}
 <button type="button" class="fab-add" id="fabAdd" aria-label="انشر وجبة جديدة">+</button>
 
 <!-- chat -->
-<button type="button" class="chat-fab" id="chatFab" aria-label="افتح مساعد الطيّبات" aria-expanded="false">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.6"/></svg>
-</button>
 <div class="chat-panel" id="chatPanel" role="dialog" aria-label="مساعد الطيّبات">
   <div class="chat-head">
     <div><b>مساعد الطيّبات</b><span>بيجاوب من كلام د. ضياء العوضي</span></div>
@@ -1239,6 +1240,7 @@ main{padding-bottom:128px}
 <nav class="tabbar" aria-label="التنقل الرئيسي">
   <button type="button" data-nav="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8"/><path d="M5 9.5V21h14V9.5"/></svg>الرئيسية</button>
   <button type="button" data-nav="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/></svg>المكتبة</button>
+  <button type="button" class="chat-tab" id="chatFab" aria-label="افتح مساعد الطيّبات" aria-expanded="false"><span class="chat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.6"/></svg></span><span class="chat-label">مساعد الطيّبات</span></button>
   <button type="button" data-nav="meals" class="center"><span class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 10V8.5"/><path d="M9.5 5.5h5"/><path d="M3 21h18"/></svg></span>وجبات اليوم</button>
   <button type="button" data-nav="social"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.4 3.4-5 6.5-5s5.5 1.6 6.5 5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16 15.2c2.3.3 4 1.7 4.8 4.3"/></svg>عائلتنا</button>
   <button type="button" data-nav="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5 8-5s6.5 1.4 8 5"/></svg>حسابي</button>
