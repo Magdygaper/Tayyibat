@@ -376,6 +376,9 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:10px 16px 4
 .c-editbox input{flex:1;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-family:inherit;font-size:.92rem;background:var(--bg);color:var(--ink);min-width:0}
 .c-editbox button{border:0;border-radius:10px;padding:7px 13px;font-weight:800;font-size:.85rem}
 .food-vid-btn{margin-top:10px;border:0;border-radius:12px;background:var(--red);color:#fff;padding:9px 16px;font-weight:800;font-size:.9rem;display:inline-flex;gap:7px;align-items:center}
+.food-vid-wrap{display:block}
+.food-vid-note{margin:8px 0 0;font-size:.85rem;font-weight:700;color:var(--red);line-height:1.6}
+.video-modal-note{margin:10px 0 0;font-size:.9rem;font-weight:700;line-height:1.7;color:var(--ink);background:var(--amberbg);border-radius:12px;padding:10px 14px}
 .mic-btn{border:1px solid var(--line)!important;background:var(--bg)!important;color:var(--green)!important;border-radius:999px!important;width:44px;flex:0 0 44px;padding:9px 0!important;display:flex;align-items:center;justify-content:center}
 .mic-btn svg{width:20px;height:20px}
 .mic-btn.rec{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important;animation:bl 1s infinite}
@@ -1032,16 +1035,22 @@ function stopAllVideos(){
   stops.forEach(function(fn){ try{fn();}catch(e){} });
 }
 /* ---- in-app video modal (forbidden foods explainers) ---- */
-function openVideoModal(videoId, title){
+function openVideoModal(videoId, title, start, note){
   stopAllVideos();
   var m=document.getElementById('videoModal');
   document.getElementById('videoModalTitle').textContent=title||'فيديو د. ضياء العوضي';
   var body=document.getElementById('videoModalBody');
   body.innerHTML='';
   var f=document.createElement('iframe');f.className='video-modal-frame';
-  f.src='https://www.youtube.com/embed/'+videoId+'?autoplay=1&rel=0';
+  var vsrc='https://www.youtube.com/embed/'+videoId+'?autoplay=1&rel=0';
+  if(start&&start>0) vsrc+='&start='+start;
+  f.src=vsrc;
   f.title=title||'فيديو';f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
   body.appendChild(f);
+  if(note){
+    var np=document.createElement('p');np.className='video-modal-note';np.textContent=note;
+    body.appendChild(np);
+  }
   m.classList.add('open');
 }
 function closeVideoModal(){
@@ -1051,19 +1060,68 @@ function closeVideoModal(){
 }
 document.getElementById('videoModalClose').addEventListener('click',closeVideoModal);
 document.getElementById('videoModal').addEventListener('click',function(e){if(e.target===this)closeVideoModal();});
-/* which Dr. Diaa video explains why a forbidden food is banned */
-var FOOD_VIDEO_IDS={'فول':'WGUPvl-1UXg','عدس':'WGUPvl-1UXg','حمص':'WGUPvl-1UXg','فاصوليا':'WGUPvl-1UXg','بصل':'WGUPvl-1UXg','بطيخ':'H9Qt_YWDotI','شمام':'H9Qt_YWDotI'};
+/* which video explains why a forbidden food is banned — a different verified video per food */
+var VID_EGG={id:'E39K8yQDCBo'};
+var VID_POULTRY={id:'ikqDgkJ2Vjk'};
+var VID_DAIRY={id:'cQcWftcPQQQ',start:2569,startLabel:'بيبدأ من فصل الألبان — الدقيقة ٤٢:٤٩'};
+var VID_LEGUME={id:'WGUPvl-1UXg'};
+var VID_FLOUR={id:'O8jCUF89ifQ'};
+var VID_RAWVEG={id:'EG0bRlB9uLc',note:'شرح عن النظام',noteFull:'شرح عن النظام — هذا الفيديو شرح من صانع محتوى آخر عن منطق النظام، وليس بصوت د. ضياء العوضي.'};
+var VID_SEA={id:'o90VR3ntQR8'};
+var VID_MELON_GENERAL={id:'NPlLCjOZ-4U',note:'عن أسباب المنع عمومًا',noteFull:'عن أسباب المنع عمومًا — مفيش فيديو مخصص عن الشمام، وده أقرب فيديو موثّق عن أسباب المنع عمومًا في النظام.'};
+var VID_PEANUT={id:'dMBZh-ljxCk',note:'عن أكلات اتمنعت بعدين',noteFull:'عن أكلات اتمنعت بعدين — مفيش فيديو مخصص عن الفول السوداني، وده أقرب فيديو موثّق عن أكلات اتمنعت بعدين في النظام.'};
+var VID_SODA={id:'Gpq9OGX_PeY',start:900,startLabel:'بيبدأ من فصل المياه الغازية — الدقيقة ١٥:٠٠'};
+var VID_WMELON={id:'H9Qt_YWDotI'};
+var FOOD_VIDEOS={
+ 'بيض':VID_EGG,'بيضة':VID_EGG,'أومليت':VID_EGG,'مايونيز':VID_EGG,
+ 'فراخ':VID_POULTRY,'دجاج':VID_POULTRY,'فرخة':VID_POULTRY,'كنتاكي':VID_POULTRY,'بانيه':VID_POULTRY,
+ 'بط':VID_POULTRY,'ديك رومي':VID_POULTRY,'وز':VID_POULTRY,'نعام':VID_POULTRY,'كبدة فراخ':VID_POULTRY,'قوانص':VID_POULTRY,
+ 'لبن':VID_DAIRY,'حليب':VID_DAIRY,'لبن طازج':VID_DAIRY,'زبادي':VID_DAIRY,'لبن رائب':VID_DAIRY,'رائب':VID_DAIRY,'جبنة بيضاء':VID_DAIRY,'جبن أبيض':VID_DAIRY,'جبنة قريش':VID_DAIRY,'قريش':VID_DAIRY,
+ 'فول':VID_LEGUME,'فول مدمس':VID_LEGUME,'طعمية':VID_LEGUME,'فلافل':VID_LEGUME,'عدس':VID_LEGUME,'شوربة عدس':VID_LEGUME,'حمص':VID_LEGUME,'فاصوليا':VID_LEGUME,'فاصوليا بيضاء':VID_LEGUME,'لوبيا':VID_LEGUME,'بسلة':VID_LEGUME,'ترمس':VID_LEGUME,'بصل':VID_LEGUME,'ثوم':VID_LEGUME,
+ 'فول سوداني':VID_PEANUT,'سوداني':VID_PEANUT,
+ 'عيش':VID_FLOUR,'عيش أبيض':VID_FLOUR,'خبز':VID_FLOUR,'خبز أبيض':VID_FLOUR,'فينو':VID_FLOUR,'مكرونة':VID_FLOUR,'مكرونه':VID_FLOUR,'لازانيا':VID_FLOUR,'اسباجيتي':VID_FLOUR,'بيتزا':VID_FLOUR,'فطير':VID_FLOUR,'كرواسون':VID_FLOUR,'باتيه':VID_FLOUR,'كيك':VID_FLOUR,'جاتو':VID_FLOUR,'بسكويت':VID_FLOUR,'كنافة':VID_FLOUR,'زلابيا':VID_FLOUR,'جلاش':VID_FLOUR,'كسكسي':VID_FLOUR,
+ 'خيار':VID_RAWVEG,'خس':VID_RAWVEG,'جرجير':VID_RAWVEG,'سلطة':VID_RAWVEG,'سلطة خضراء':VID_RAWVEG,'سبانخ':VID_RAWVEG,'بقدونس':VID_RAWVEG,'كرفس':VID_RAWVEG,'كزبرة':VID_RAWVEG,'فلفل':VID_RAWVEG,'فلفل ألوان':VID_RAWVEG,'فلفل أخضر':VID_RAWVEG,'بروكلي':VID_RAWVEG,'قرنبيط':VID_RAWVEG,'كرنب':VID_RAWVEG,'ورق عنب':VID_RAWVEG,'محشي':VID_RAWVEG,
+ 'جمبري':VID_SEA,'روبيان':VID_SEA,'سبيط':VID_SEA,'كاليماري':VID_SEA,
+ 'بطيخ':VID_WMELON,
+ 'شمام':VID_MELON_GENERAL,'كنتالوب':VID_MELON_GENERAL,
+ 'مياه غازية':VID_SODA,'بيبسي':VID_SODA,'كولا':VID_SODA,'سفن':VID_SODA,'صودا':VID_SODA,'مشروبات غازية':VID_SODA
+};
+function foodVideoInfo(name){
+  return FOOD_VIDEOS[name]||null;
+}
 function foodVideoId(name){
-  return FOOD_VIDEO_IDS[name]||'cgwTSFwJ4Qg';
+  var info=foodVideoInfo(name);
+  return info?info.id:'cgwTSFwJ4Qg';
 }
 function foodVideoBtn(name){
+  var info=foodVideoInfo(name);
+  var wrap=document.createElement('div');wrap.className='food-vid-wrap';
   var b=document.createElement('button');b.type='button';b.className='food-vid-btn';
-  b.textContent='▶ شاهد: ليه «'+name+'» ممنوعة؟ — شرح د. ضياء';
+  var isSystem=!!(info&&info.note==='شرح عن النظام');
+  if(isSystem){
+    b.textContent='▶ شاهد: ليه «'+name+'» ممنوعة؟ — شرح عن النظام';
+  }else if(info&&info.note){
+    b.textContent='▶ شاهد: ليه «'+name+'» ممنوعة؟ — '+info.note;
+  }else{
+    b.textContent='▶ شاهد: ليه «'+name+'» ممنوعة؟ — شرح د. ضياء';
+  }
   b.addEventListener('click',function(ev){
     ev.stopPropagation();
-    openVideoModal(foodVideoId(name),'ليه «'+name+'» ممنوعة؟ — د. ضياء العوضي');
+    if(info){
+      var title=isSystem?('ليه «'+name+'» ممنوعة؟ — شرح عن النظام'):('ليه «'+name+'» ممنوعة؟ — د. ضياء العوضي');
+      var note=info.noteFull||info.startLabel||'';
+      openVideoModal(info.id,title,info.start||0,note||'');
+    }else{
+      openVideoModal('cgwTSFwJ4Qg','ليه «'+name+'» ممنوعة؟ — د. ضياء العوضي');
+    }
   });
-  return b;
+  wrap.appendChild(b);
+  if(info&&(info.noteFull||info.startLabel)){
+    var n=document.createElement('p');n.className='food-vid-note';
+    n.textContent=info.noteFull||info.startLabel;
+    wrap.appendChild(n);
+  }
+  return wrap;
 }
 
 /* ================= INSTALL (real one-tap PWA install) ================= */
@@ -1687,7 +1745,7 @@ function checkFood(q){
     for(var j=0;j<FOODS[i].n.length;j++){
       var nn = normalize(FOODS[i].n[j]);
       for(var v=0;v<variants.length;v++){
-        if(foodMatch(variants[v], nn)&&(!best||nn.length>best.len)) best={name:FOODS[i].n[0],s:FOODS[i].s,t:FOODS[i].t,len:nn.length};
+        if(foodMatch(variants[v], nn)&&(!best||nn.length>best.len)) best={name:FOODS[i].n[0],alias:FOODS[i].n[j],s:FOODS[i].s,t:FOODS[i].t,len:nn.length};
       }
     }
   }
@@ -1779,7 +1837,7 @@ function showResult(q){
   box.className='checker-result show';
   if(!r){box.classList.add('warn');box.innerHTML='<div class="st">«'+escHtml(q)+'» مش موجودة في قوائم النظام الموثقة</div><p>القاعدة العامة في الطيّبات: سهل المضغ والهضم = أقرب للمسموح، والدقيق الأبيض والبقوليات والدواجن والألبان الطازجة = ممنوع.</p>';return;}
   if(r.s==='ok'){box.classList.add('ok');box.innerHTML='<div class="st">✓ «'+escHtml(r.name)+'» — مسموحة في نظام الطيّبات</div><p>'+r.t+'</p>';}
-  else if(r.s==='no'){box.classList.add('no');box.innerHTML='<div class="st">✕ «'+escHtml(r.name)+'» — ممنوعة في نظام الطيّبات</div><p>'+r.t+'</p>';if(typeof foodVideoBtn==='function')box.appendChild(foodVideoBtn(r.name));}
+  else if(r.s==='no'){box.classList.add('no');box.innerHTML='<div class="st">✕ «'+escHtml(r.name)+'» — ممنوعة في نظام الطيّبات</div><p>'+r.t+'</p>';if(typeof foodVideoBtn==='function')box.appendChild(foodVideoBtn(r.alias||r.name));}
   else{box.classList.add('warn');box.innerHTML='<div class="st">! «'+escHtml(r.name)+'» — بحذر / استثناء في نظام الطيّبات</div><p>'+r.t+'</p>';}
 }
 document.getElementById('foodBtn').addEventListener('click',function(){showResult(document.getElementById('foodInput').value);});
