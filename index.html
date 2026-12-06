@@ -3067,31 +3067,53 @@ function aiTextToHtml(t){
   return '<p>'+h+'</p>';
 }
 
+/* --- instant social replies: greetings & small talk ---
+   Pure greetings, thanks, goodbyes, «how are you» exchanges and plain
+   acknowledgements are answered IMMEDIATELY from these canned replies.
+   sendChat checks socialReply BEFORE showing the thinking indicator and
+   BEFORE any AI call, so a «صباح الخير» is answered in under a second and
+   never waits on the AI. Only real questions about food, symptoms or the
+   system — the ones this function does not cover — reach aiAsk, with its
+   unchanged 180-second wait. Returns true when it posted a reply. */
+function socialReply(q,nq){
+  nq=(typeof nq==='string')?nq:normalize(q);
+  var bare=nq.replace(/[.؟?!,،~]+/g,'').trim();
+  // thanks
+  if(nq.indexOf('شكرا')>-1||nq.indexOf('تسلم')>-1||nq.indexOf('متشكر')>-1||nq.indexOf('جزاك الله')>-1||nq.indexOf('ربنا يخليك')>-1||nq.indexOf('الله يكرمك')>-1){
+    convo.pending=null;
+    addMsg('<p>'+pick(['العفو 🌿','على إيه، ده واجبي 🌿','تسلم انت —'])+' أنا موجود لو احتجت حاجة تانية.</p>','bot');
+    return true;
+  }
+  // goodbye
+  if(/^(مع السلامه|باي|تصبح علي خير|الي اللقاء|في امان الله)$/.test(bare)){
+    convo.pending=null;
+    addMsg('<p>مع السلامة 🌿 خليك فاكر: كُل حين تجوع، وبطّل اللي بيتعبك ولاحظ الفرق. ولو احتجتني أنا هنا.</p>','bot');
+    return true;
+  }
+  // greeting / «how are you» (short messages only, so "السلام عليكم أنا عندي انتفاخ" still reaches symptoms/AI)
+  if(nq.length<26&&/سلام|ازيك|ازي حضرتك|اهلا|اهلين|مرحبا|هلا|صباح|مساء|عامل ايه|عاملين ايه|اخبارك|هاي|نورت|منور/.test(nq)){
+    addMsg('<div class="cb-title">'+pick(['أهلاً بيك 🌿','وعليكم السلام ورحمة الله 🌿','أهلاً وسهلاً 🌿','صباح النور 🌿','مساء النور 🌿'])+'</div><p>أنا مساعد الطيّبات — اكتب اللي حاسس بيه أو سؤالك.</p>','bot');
+    return true;
+  }
+  // «how are you» answers
+  if(/^(الحمد لله|بخير|تمام الحمد لله|كويس الحمد لله|زي الفل|ماشيه|ماشية|تمام التمام)$/.test(bare)){
+    addMsg('<p>الحمد لله 🌿 أنا جاهز — اكتب اللي حاسس بيه أو سؤالك عن الأكل والنظام.</p>','bot');
+    return true;
+  }
+  // plain acknowledgement
+  if(/^(تمام|ماشي|اوك|اوكي|حاضر|فهمت|ايوه|ايوة|اه|نعم|طيب|حلو|جميل|كويس|اتفقنا|خلاص تمام|ماشي تمام)$/.test(bare)){
+    addMsg('<p>تمام 👍</p>','bot');
+    return true;
+  }
+  return false;
+}
+
 /* --- main responder --- */
 function botRespond(raw){
   var q=(raw||'').trim(); if(!q) return;
   var nq=normalize(q);
-  // thanks / bye
-  if(nq.indexOf('شكرا')>-1||nq.indexOf('تسلم')>-1||nq.indexOf('متشكر')>-1){
-    convo.pending=null;
-    addMsg('<p>'+pick(['العفو 🌿','على إيه، ده واجبي 🌿','تسلم انت —'])+' أنا موجود لو احتجت حاجة تانية.</p>','bot');
-    return;
-  }
-  if(/^(مع السلامه|باي)$/.test(nq.replace(/[.؟?]/g,''))){
-    convo.pending=null;
-    addMsg('<p>مع السلامة 🌿 خليك فاكر: كُل حين تجوع، وبطّل اللي بيتعبك ولاحظ الفرق. ولو احتجتني أنا هنا.</p>','bot');
-    return;
-  }
-  // greeting (short messages only, so "السلام عليكم أنا عندي انتفاخ" still reaches symptoms)
-  if(nq.length<26&&/سلام|ازيك|اهلا|مرحبا|صباح الخير|مساء الخير|عامل ايه|هاي/.test(nq)){
-    addMsg('<div class="cb-title">'+pick(['أهلاً بيك 🌿','وعليكم السلام ورحمة الله 🌿','أهلاً وسهلاً 🌿'])+'</div><p>أنا مساعد الطيّبات — اكتب اللي حاسس بيه أو سؤالك.</p>','bot');
-    return;
-  }
-  // plain acknowledgement
-  if(/^(تمام|ماشي|اوك|حاضر|فهمت|ايوه|ايوة|اه|نعم|طيب|حلو|جميل|كويس)$/.test(nq.replace(/[.؟?]/g,''))){
-    addMsg('<p>تمام 👍</p>','bot');
-    return;
-  }
+  // greetings & small talk — instant canned replies (also checked in sendChat before any AI call)
+  if(socialReply(q,nq)) return;
   // symptom described → direct answer first (the fallback bot never interrogates)
   var scored=scoreSymptoms(nq);
   if(scored.length){
@@ -3141,6 +3163,10 @@ function sendChat(text){
   var q=(typeof text==='string'?text:chatInput.value).trim(); if(!q) return;
   addMsg('<p>'+escHtml(q)+'</p>','user');
   chatInput.value='';
+  /* Greetings & small talk: instant canned reply — NO thinking indicator
+     and NO AI call at all, answered in under a second. Only real questions
+     about food, symptoms or the system continue to the AI wait below. */
+  if(socialReply(q)) return;
   /* Thinking indicator: stays visible for the WHOLE AI wait (up to 180s),
      with its text updating over time so the user knows the bot is still
      working and has not frozen. It is removed only when an answer — AI or
