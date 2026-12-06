@@ -20,7 +20,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <style>
 :root{
   color-scheme:light;
@@ -1193,11 +1192,10 @@ var firebaseConfig = {
   apiKey: "AIzaSyBwyFUsKSRCXlarhpk_Tra4PdUAsZEOy2w",
   authDomain: "tayyibat-e4d71.firebaseapp.com",
   projectId: "tayyibat-e4d71",
-  storageBucket: "tayyibat-e4d71.firebasestorage.app",
   messagingSenderId: "302042384063",
   appId: "1:302042384063:web:1a120e35ecd535b929a80a"
 };
-var FB = {ok:false, auth:null, db:null, storage:null};
+var FB = {ok:false, auth:null, db:null};
 var myUserDoc = {photoURL:'', supportStatus:'', plan:null};
 var currentUser = null;
 /* shared Firestore state, filled by listeners below */
@@ -1318,7 +1316,6 @@ function initFirebase(){
     firebase.initializeApp(firebaseConfig);
     FB.auth=firebase.auth();
     FB.db=firebase.firestore();
-    try{ FB.storage=firebase.storage(); }catch(e2){ FB.storage=null; }
     FB.ok=true;
   }catch(e){
     if(dot) dot.className='sync-dot off';
@@ -2269,7 +2266,7 @@ function noteReminders(){
   document.getElementById(pair[0]).addEventListener('change',function(){remState[pair[1]]=this.checked;noteReminders();});
 });
 noteReminders();
-/* ---- profile photo upload (Firebase Storage) ---- */
+/* ---- profile photo: compressed in the browser, saved as base64 in the Firestore user doc (no Firebase Storage) ---- */
 document.getElementById('photoBtn').addEventListener('click',function(){
   if(!requireAuth('رفع صورتك الشخصية'))return;
   document.getElementById('photoInput').click();
@@ -2278,22 +2275,49 @@ document.getElementById('photoInput').addEventListener('change',function(){
   var file=this.files&&this.files[0];
   this.value='';
   if(!file||!currentUser)return;
-  if(!FB.storage){ toast('رفع الصور مش متاح دلوقتي — حاول تاني بعد شوية.'); return; }
-  if(file.size>3*1024*1024){ toast('الصورة كبيرة — اختار صورة أصغر من ٣ ميجا.'); return; }
+  if(!FB.ok||!FB.db){ toast('الاتصال مش متاح دلوقتي — راجع اتصالك وحاول تاني.'); return; }
+  if(!file.type||file.type.indexOf('image/')!==0){ toast('اختار ملف صورة من جهازك.'); return; }
   var note=document.getElementById('photoNote');
-  note.textContent='جاري رفع صورتك…';
-  var ref=FB.storage.ref('avatars/'+currentUser.uid+'.jpg');
-  ref.put(file).then(function(){ return ref.getDownloadURL(); }).then(function(url){
-    myUserDoc.photoURL=url;
-    return currentUser.updateProfile({photoURL:url}).catch(function(){});
-  }).then(function(){
-    return FB.db.collection('users').doc(currentUser.uid).set({photoURL:myUserDoc.photoURL,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  }).then(function(){
-    note.textContent='اترفعت صورتك وبقت ظاهرة في حسابك والمجتمع 🌿';
-    applyAuthUI(); renderFeeds();
-  }).catch(function(){
-    note.textContent='تعذّر رفع الصورة — راجع اتصالك وحاول تاني.';
-  });
+  note.textContent='جاري تجهيز صورتك…';
+  var objUrl=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){
+    URL.revokeObjectURL(objUrl);
+    var MAX=256;
+    var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+    if(!w||!h){ note.textContent='تعذّر قراءة الصورة — اختار صورة تانية.'; return; }
+    var scale=Math.min(1, MAX/Math.max(w,h));
+    var cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
+    var canvas=document.createElement('canvas');
+    canvas.width=cw; canvas.height=ch;
+    var ctx=canvas.getContext('2d');
+    ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,cw,ch);
+    ctx.drawImage(img,0,0,cw,ch);
+    var dataUrl='';
+    try{ dataUrl=canvas.toDataURL('image/jpeg',0.8); }catch(e){ dataUrl=''; }
+    if(!dataUrl){
+      note.textContent='تعذّر تجهيز الصورة — حاول بصورة تانية.';
+      return;
+    }
+    /* Firestore doc limit is ~1MB; a 256px JPEG stays far below it — if it somehow doesn't, ask for a smaller photo */
+    if(dataUrl.length>700000){
+      note.textContent='الصورة كبيرة جدًا حتى بعد الضغط — اختار صورة أصغر وحاول تاني.';
+      toast('الصورة كبيرة جدًا — اختار صورة أصغر.');
+      return;
+    }
+    myUserDoc.photoURL=dataUrl;
+    FB.db.collection('users').doc(currentUser.uid).set({photoURL:dataUrl,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).then(function(){
+      note.textContent='اتحفظت صورتك وبقت ظاهرة في حسابك والمجتمع 🌿';
+      applyAuthUI(); renderFeeds();
+    }).catch(function(){
+      note.textContent='تعذّر حفظ الصورة — راجع اتصالك وحاول تاني.';
+    });
+  };
+  img.onerror=function(){
+    URL.revokeObjectURL(objUrl);
+    note.textContent='تعذّر قراءة الصورة — اختار صورة تانية.';
+  };
+  img.src=objUrl;
 });
 renderFeeds();
 </script>
