@@ -1090,6 +1090,40 @@ main{padding-bottom:128px}
     <h2>طلبات دعم بانتظار التأكيد (لصاحب التطبيق) <span class="cnt" id="adminSupportCount" style="background:var(--gold);color:#fff;border-radius:999px;padding:1px 12px;font-size:.85rem"></span></h2>
     <div id="adminSupportList"></div>
   </div>
+  <p class="small muted" style="text-align:center;margin:4px 0 0">عندك مشكلة في الدفع أو سؤال عن دعمك؟ <button type="button" class="link-btn" data-goto="contact">تواصل معنا</button></p>
+</section>
+
+<!-- ================= CONTACT (تواصل معنا) ================= -->
+<section class="view" id="view-contact">
+  <h2 class="sec-title">تواصل معنا</h2>
+  <div class="card">
+    <h2>كلّمنا على طول</h2>
+    <p class="small muted" style="margin:0 0 12px">أسرع طريقة توصلنا: واتساب أو إيميل — أو سيب رسالتك في النموذج اللي تحت وهتوصلنا هنا في التطبيق.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn btn-g" href="https://wa.me/201121214549" target="_blank" rel="noopener" style="flex:1;min-width:150px"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.7l.5-.6c.1-.2.1-.4 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.2-.2 3.9a11.6 11.6 0 0 0 4.5 4.2c1.7.8 2.4.9 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.5-.3Z"/></svg>واتساب — 01121214549</a>
+      <a class="btn btn-soft" href="mailto:magdygaperarqam@gmail.com" style="flex:1;min-width:150px"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>إيميل</a>
+    </div>
+    <p class="small muted" style="margin:10px 0 0">الإيميل: <span dir="ltr">magdygaperarqam@gmail.com</span></p>
+  </div>
+  <div class="card">
+    <h2>سيب رسالة</h2>
+    <form class="plan-form" id="contactForm" novalidate>
+      <div>
+        <label for="contactName">اسمك</label>
+        <input id="contactName" type="text" placeholder="اكتب اسمك" autocomplete="name">
+      </div>
+      <div>
+        <label for="contactMsg">رسالتك</label>
+        <textarea id="contactMsg" rows="4" placeholder="اكتب رسالتك أو سؤالك هنا…"></textarea>
+      </div>
+      <button type="submit" class="btn btn-g" id="contactSendBtn" style="width:100%">ابعت الرسالة</button>
+      <p class="small muted" style="margin:0" id="contactFormNote" role="status"></p>
+    </form>
+  </div>
+  <div class="card" id="adminContactCard" style="display:none">
+    <h2>رسائل «تواصل معنا» (لصاحب التطبيق) <span class="cnt" id="adminContactCount" style="background:var(--gold);color:#fff;border-radius:999px;padding:1px 12px;font-size:.85rem"></span></h2>
+    <div id="adminContactList"></div>
+  </div>
 </section>
 
 <!-- ================= ACCOUNT ================= -->
@@ -1188,6 +1222,14 @@ main{padding-bottom:128px}
   </div>
 
   <div class="card">
+    <div class="set-row" style="border-bottom:0;padding:2px">
+      <span class="sic" style="background:#12a37c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.6"/></svg></span>
+      <div style="flex:1"><b>تواصل معنا</b><div class="small muted">واتساب أو إيميل أو رسالة من جوه التطبيق — بنرد عليك في أقرب وقت.</div></div>
+      <button type="button" class="btn btn-soft" data-goto="contact">افتح</button>
+    </div>
+  </div>
+
+  <div class="card">
     <h2>عن التطبيق</h2>
     <p style="margin:0 0 8px">«تطبيق الطيّبات» بيجمع نظام د. ضياء العوضي كله في مكان واحد: القواعد، الصيام، المسموحات والممنوعات، الوجبات، الفيديوهات، ونظامك المخصص لحالتك.</p>
     <p style="margin:0">الضيوف بيتصفحوا القوائم والوجبات والفيديوهات عادي، لكن النشر والتصويت والتعليق والتقييم بيطلبوا تسجيل دخول بالإيميل أو بحساب جوجل. ولو حابب تبدأ من الأول في التقييم، أعد التقييم نفسه — بياناتك بتفضل محفوظة في حسابك.</p>
@@ -1258,7 +1300,7 @@ var INSTAPAY_PACKAGE = 'com.egyptianbanks.instapay';
 var INSTAPAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.egyptianbanks.instapay';
 
 /* ================= NAVIGATION ================= */
-var VIEWS=['home','library','foods','fasting','meals','social','eval','videos','account','stories','plan','support','chat'];
+var VIEWS=['home','library','foods','fasting','meals','social','eval','videos','account','stories','plan','support','chat','contact'];
 var NAVMAP={home:'home',library:'library',meals:'meals',social:'social',account:'account',chat:'chat'};
 function go(view,seg){
   VIEWS.forEach(function(v){document.getElementById('view-'+v).classList.toggle('active',v===view);});
@@ -4527,16 +4569,28 @@ function renderSupportState(){
   }else if(st==='pending'){
     box.innerHTML='<div class="tip-card" style="margin:0"><span class="tic">⏳</span><div><h3>حالتك: بانتظار التأكيد</h3><p>طلب دعمك اتسجل ووصل لصاحب التطبيق — أول ما يأكده هتبقى «داعم» فورًا وتظهر شارتك.</p></div></div>';
   }else{
-    box.innerHTML='<p style="margin:0 0 10px">حوّلت الـ ١٠٠ جنيه على <b>magdygaper22</b>؟ دوس الزرار ده وهيتسجل طلب دعم باسمك عند صاحب التطبيق، وحالتك هتبقى «بانتظار التأكيد» لحد ما يأكدها:</p><button type="button" class="btn btn-g" id="paidBtn" style="width:100%">✅ تم الدفع — ١٠٠ جنيه على إنستا باي</button>';
+    box.innerHTML='<p style="margin:0 0 10px">حوّلت الـ ١٠٠ جنيه على <b>magdygaper22</b>؟ عشان طلب دعمك يتسجل ويتأكد، اكتب اسمك ورقم العملية (Transaction Reference) اللي ظهر في إيصال إنستا باي بعد التحويل — صاحب التطبيق هيطابق الرقم ده مع حساب إنستا باي بتاعه قبل التأكيد، فمن غيره الطلب مش هيتسجل:</p>'
+      +'<div class="plan-form">'
+      +'<div><label for="paidName">اسمك (اللي حوّلت بيه)</label><input id="paidName" type="text" autocomplete="name"></div>'
+      +'<div><label for="paidRef">رقم العملية من إنستا باي (Transaction Reference)</label><input id="paidRef" type="text" dir="ltr" style="text-align:left" placeholder="مثال: 123456789012" autocomplete="off"></div>'
+      +'<button type="button" class="btn btn-g" id="paidBtn" style="width:100%">✅ تم الدفع — سجّل طلب الدعم</button>'
+      +'</div>';
+    var nameInput=document.getElementById('paidName');
+    if(nameInput) nameInput.value=displayNameOf(currentUser)||'';
     var pb=document.getElementById('paidBtn');
     pb.addEventListener('click',function(){
       if(!FB.ok){ toast('الاتصال مش متاح دلوقتي — حاول تاني.'); return; }
+      var payerName=(document.getElementById('paidName').value||'').trim();
+      var txnRef=(document.getElementById('paidRef').value||'').trim();
+      if(!payerName){ toast('اكتب اسمك الأول عشان نسجل طلب الدعم.'); return; }
+      if(!txnRef){ toast('لازم تكتب رقم العملية من إنستا باي — من غيره مش هنقدر نتأكد إن الدفع وصل فعلًا.'); return; }
       pb.disabled=true;
       var req={
         uid:currentUser.uid,
-        name:displayNameOf(currentUser),
+        name:payerName,
         email:currentUser.email||'',
         amount:100,
+        txnRef:txnRef,
         status:'بانتظار التأكيد',
         createdAt:firebase.firestore.FieldValue.serverTimestamp()
       };
@@ -4552,6 +4606,7 @@ function renderSupportState(){
   }
   box.querySelectorAll('[data-goto]').forEach(function(b){ b.addEventListener('click',function(){ go(b.dataset.goto); }); });
   renderAdminSupport();
+  if(typeof renderAdminContact==='function') renderAdminContact();
 }
 function renderAdminSupport(){
   var card=document.getElementById('adminSupportCard'); if(!card)return;
@@ -4576,7 +4631,10 @@ function renderAdminSupport(){
     list.innerHTML='';
     rows.forEach(function(r){
       var row=document.createElement('div');row.className='set-row';
-      row.innerHTML='<div style="flex:1"><b>'+escHtml(r.name||'مستخدم')+'</b><div class="small muted">'+escHtml(r.email||'')+' · ١٠٠ جنيه'+(r.when?' · '+escHtml(r.when):'')+'</div></div>';
+      var proofHtml=r.txnRef
+        ?'<div class="small" style="margin-top:2px">رقم العملية: <b dir="ltr" style="unicode-bidi:embed">'+escHtml(r.txnRef)+'</b> <span class="muted">— طابقه في إنستا باي قبل التأكيد</span></div>'
+        :'<div style="margin-top:4px"><span class="exp-tag">⚠ من غير إثبات — مفيش رقم عملية</span></div>';
+      row.innerHTML='<div style="flex:1"><b>'+escHtml(r.name||'مستخدم')+'</b><div class="small muted">'+escHtml(r.email||'')+' · ١٠٠ جنيه'+(r.when?' · '+escHtml(r.when):'')+'</div>'+proofHtml+'</div>';
       var btn=document.createElement('button');btn.type='button';btn.className='btn btn-g';btn.textContent='تأكيد الدعم';
       btn.addEventListener('click',function(){
         btn.disabled=true;
@@ -4596,7 +4654,7 @@ function renderAdminSupport(){
     snap.forEach(function(doc){
       var d=doc.data();
       if(d.uid) seenUid[d.uid]=true;
-      rows.push({reqId:doc.id, uid:d.uid||'', name:d.name||'', email:d.email||'', ts:d.createdAt&&d.createdAt.toMillis?d.createdAt.toMillis():0, when:d.createdAt&&d.createdAt.toDate?d.createdAt.toDate().toLocaleDateString('ar-EG'):''});
+      rows.push({reqId:doc.id, uid:d.uid||'', name:d.name||'', email:d.email||'', txnRef:d.txnRef||'', ts:d.createdAt&&d.createdAt.toMillis?d.createdAt.toMillis():0, when:d.createdAt&&d.createdAt.toDate?d.createdAt.toDate().toLocaleDateString('ar-EG'):''});
     });
     draw();
     /* legacy: users who pressed «تم الدفع» before supportRequests existed */
@@ -4615,6 +4673,76 @@ function renderAdminSupport(){
 }
 renderSupportState();
 document.getElementById('copyIpayBtn').addEventListener('click',copyIpayAddress);
+
+/* ================= CONTACT — تواصل معنا ================= */
+var CONTACT_WHATSAPP_INTL='201121214549';
+(function(){
+  var form=document.getElementById('contactForm'); if(!form)return;
+  var nameEl=document.getElementById('contactName');
+  var msgEl=document.getElementById('contactMsg');
+  var note=document.getElementById('contactFormNote');
+  if(currentUser&&nameEl&&!nameEl.value) nameEl.value=displayNameOf(currentUser)||'';
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var nm=(nameEl.value||'').trim();
+    var tx=(msgEl.value||'').trim();
+    if(!nm){ toast('اكتب اسمك الأول.'); nameEl.focus(); return; }
+    if(!tx){ toast('اكتب رسالتك الأول.'); msgEl.focus(); return; }
+    if(!FB.ok){ toast('الاتصال مش متاح دلوقتي — حاول تاني، أو كلّمنا واتساب.'); return; }
+    var btn=document.getElementById('contactSendBtn');
+    btn.disabled=true;
+    if(note) note.textContent='بنبعت رسالتك…';
+    FB.db.collection('contactMessages').add({
+      name:nm,
+      message:tx,
+      uid:currentUser?currentUser.uid:'',
+      email:currentUser?(currentUser.email||''):'',
+      createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function(){
+      btn.disabled=false;
+      msgEl.value='';
+      if(note) note.textContent='';
+      toast('وصلت رسالتك — شكرًا لتواصلك معانا 🌿');
+      if(typeof renderAdminContact==='function') renderAdminContact();
+    }).catch(function(){
+      btn.disabled=false;
+      if(note) note.textContent='';
+      toast('تعذّر إرسال الرسالة — راجع اتصالك وحاول تاني، أو كلّمنا واتساب.');
+    });
+  });
+})();
+function renderAdminContact(){
+  var card=document.getElementById('adminContactCard'); if(!card)return;
+  /* Owner-only: incoming contact messages are visible exclusively to the app owner's account */
+  var isOwner=!!(currentUser&&currentUser.email&&OWNER_EMAIL&&currentUser.email.toLowerCase()===OWNER_EMAIL.toLowerCase());
+  card.style.display=isOwner?'':'none';
+  card.setAttribute('aria-hidden',isOwner?'false':'true');
+  if(!isOwner){
+    var l0=document.getElementById('adminContactList'); if(l0) l0.innerHTML='';
+    var c0=document.getElementById('adminContactCount'); if(c0) c0.textContent='';
+    return;
+  }
+  if(!FB.ok)return;
+  var list=document.getElementById('adminContactList');
+  var countEl=document.getElementById('adminContactCount');
+  FB.db.collection('contactMessages').orderBy('createdAt','desc').limit(50).get().then(function(snap){
+    if(countEl) countEl.textContent=snap.size?arNum(snap.size):'';
+    if(snap.empty){ list.innerHTML='<p class="empty-note">مفيش رسائل وصلت لسه.</p>'; return; }
+    list.innerHTML='';
+    snap.forEach(function(doc){
+      var d=doc.data();
+      var when=d.createdAt&&d.createdAt.toDate?d.createdAt.toDate().toLocaleString('ar-EG'):'';
+      var row=document.createElement('div');
+      row.style.cssText='padding:12px 2px;border-bottom:1px dashed var(--line)';
+      row.innerHTML='<b>'+escHtml(d.name||'من غير اسم')+'</b>'
+        +(d.email?' <span class="small muted" dir="ltr" style="unicode-bidi:embed">'+escHtml(d.email)+'</span>':'')
+        +(when?'<div class="small muted">'+escHtml(when)+'</div>':'')
+        +'<p style="margin:4px 0 0;white-space:pre-wrap">'+escHtml(d.message||'')+'</p>';
+      list.appendChild(row);
+    });
+  }).catch(function(){ list.innerHTML='<p class="empty-note">تعذّر تحميل الرسائل.</p>'; });
+}
+renderAdminContact();
 
 /* ================= CHAT MIC — voice input (Web Speech API) ================= */
 (function(){
