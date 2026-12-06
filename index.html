@@ -310,12 +310,15 @@ main{padding-bottom:118px}
 .tabbar .center.on{color:var(--green)}
 
 /* ---------- chat ---------- */
-.chat-panel{position:fixed;bottom:118px;inset-inline-start:14px;z-index:60;width:min(400px,calc(100vw - 28px));height:min(560px,calc(100dvh - 138px));background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden}
+.chat-panel{position:fixed;top:10px;bottom:calc(104px + env(safe-area-inset-bottom));left:10px;right:10px;z-index:60;width:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden}
 .chat-panel.open{display:flex}
+@media(min-width:820px){.chat-panel{top:22px;bottom:calc(112px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);width:min(780px,calc(100vw - 56px))}}
 .chat-head{background:linear-gradient(135deg,var(--head1),var(--head2));color:#fff;padding:13px 16px;display:flex;align-items:center;gap:10px}
 .chat-head b{font-family:'Cairo';font-size:1.05rem}
 .chat-head span{display:block;font-size:.78rem;opacity:.9;font-weight:400}
 .chat-head button{margin-inline-start:auto;background:rgba(255,255,255,.18);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:1.05rem}
+.chat-head .chat-clear{margin-inline-start:auto;width:auto;height:auto;border-radius:999px;padding:8px 14px;font-size:.85rem;font-weight:800;font-family:inherit;white-space:nowrap}
+.chat-head #chatClose{margin-inline-start:0}
 .chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;background:var(--bg)}
 .msg{max-width:88%;padding:10px 14px;border-radius:16px;font-size:.94rem;line-height:1.7;overflow-wrap:anywhere}
 .msg p{margin:0 0 6px}.msg p:last-child{margin-bottom:0}
@@ -539,7 +542,6 @@ html[data-fontsize="xlarge"] .wrap{padding:0 14px}
 .tabbar button.chat-tab .chat-label{font-size:1.08rem}
 @media(max-width:400px){.tabbar button{font-size:.95rem;padding:7px 2px}.tabbar button svg{width:28px;height:28px}.tabbar .center .fab{width:60px;height:60px}.tabbar button.chat-tab .chat-ic{width:50px;height:50px;flex-basis:50px}.tabbar button.chat-tab .chat-label{font-size:1rem}}
 .fab-add{width:60px;height:60px;bottom:106px}
-.chat-panel{width:min(430px,calc(100vw - 20px))}
 .chat-head{padding:15px 18px}
 .chat-head b{font-size:1.2rem}
 .chat-head span{font-size:.92rem}
@@ -1202,6 +1204,7 @@ main{padding-bottom:128px}
 <div class="chat-panel" id="chatPanel" role="dialog" aria-label="مساعد الطيّبات">
   <div class="chat-head">
     <div><b>مساعد الطيّبات</b><span>بيجاوب من كلام د. ضياء العوضي</span></div>
+    <button type="button" id="chatClear" class="chat-clear">مسح المحادثة</button>
     <button type="button" id="chatClose" aria-label="اقفل الشات">✕</button>
   </div>
   <div class="chat-msgs" id="chatMessages"></div>
@@ -1794,6 +1797,10 @@ function startUserDocListener(uid){
        none yet, push this device's saved toggles up so they sync */
     if(d.reminders&&typeof applyRemindersFromCloud==='function'){ applyRemindersFromCloud(d.reminders); }
     else if(!d.reminders&&typeof pushLocalRemindersToCloud==='function'){ pushLocalRemindersToCloud(); }
+    /* chat history syncs the same way: the account copy is applied here;
+       if the account has none yet, this device's saved conversation goes up */
+    if(d.chatHistory&&typeof applyChatFromCloud==='function'){ applyChatFromCloud(d.chatHistory); }
+    else if(!d.chatHistory&&typeof pushLocalChatToCloud==='function'){ pushLocalChatToCloud(); }
     applyAuthUI();
     if(typeof renderSupportState==='function') renderSupportState();
     if(typeof renderPlanReminder==='function') renderPlanReminder();
@@ -3015,6 +3022,95 @@ var SYMPTOMS=[
 var chatBox=document.getElementById('chatMessages');
 var chatInput=document.getElementById('chatInput');
 var convo={pending:null,lastSymptom:null,lastFood:null};
+/* ---- حفظ المحادثة: كل رسالة بتتسجّل على الجهاز (localStorage) وبتتزامن
+   مع حساب المستخدم لو مسجّل دخول (Firestore users.chatHistory) زي
+   التذكيرات بالظبط — فكل ما الشات يتفتح تلاقي المحادثة زي ما سبتها ---- */
+var CHAT_KEY='tayyibat_chat_history';
+var CHAT_MAX=120;
+var CHAT_GREETING='<div class="cb-title">أهلاً بيك في مساعد الطيّبات</div><p>اكتب اللي حاسس بيه أو سؤالك، وهرد عليك من كلام الدكتور ضياء العوضي.</p>';
+var chatHistory=[];
+var chatRestoring=false;
+var chatLastChangeAt=0;
+var chatCloudTimer=null;
+function chatCleanList(arr){
+  if(!Array.isArray(arr)) return [];
+  return arr.filter(function(m){return m&&typeof m.h==='string'&&(m.w==='user'||m.w==='bot');}).slice(-CHAT_MAX);
+}
+function chatSaveLocal(){
+  try{ localStorage.setItem(CHAT_KEY,JSON.stringify(chatHistory)); }catch(e){}
+}
+function chatSaveCloud(){
+  try{
+    if(typeof FB!=='undefined'&&FB.ok&&FB.db&&typeof currentUser!=='undefined'&&currentUser&&typeof firebase!=='undefined'){
+      FB.db.collection('users').doc(currentUser.uid).set({
+        chatHistory:chatHistory,
+        chatUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      },{merge:true}).catch(function(){});
+    }
+  }catch(e){}
+}
+function chatSave(){
+  chatLastChangeAt=Date.now();
+  chatSaveLocal();
+  if(chatCloudTimer) clearTimeout(chatCloudTimer);
+  chatCloudTimer=setTimeout(chatSaveCloud,1200);
+}
+function chatRecord(html,who,actions){
+  if(chatRestoring) return;
+  if(typeof who==='string'&&who.indexOf('typing')>-1) return;
+  chatHistory.push({w:who,h:html,a:actions||null});
+  if(chatHistory.length>CHAT_MAX) chatHistory=chatHistory.slice(-CHAT_MAX);
+  chatSave();
+}
+function chatRenderAll(){
+  chatRestoring=true;
+  chatBox.innerHTML='';
+  chatHistory.forEach(function(m){ addMsg(m.h,m.w,m.a||null); });
+  chatRestoring=false;
+  scrollChat();
+}
+function chatInit(){
+  try{
+    var raw=localStorage.getItem(CHAT_KEY);
+    if(raw) chatHistory=chatCleanList(JSON.parse(raw));
+  }catch(e){}
+  if(chatHistory.length){ chatRenderAll(); }
+  else{ addMsg(CHAT_GREETING,'bot'); }
+}
+function applyChatFromCloud(arr){
+  var clean=chatCleanList(arr);
+  if(!clean.length){ pushLocalChatToCloud(); return; }
+  if(JSON.stringify(clean)===JSON.stringify(chatHistory)) return;
+  /* a message just sent on this device wins over a late cloud echo */
+  if(Date.now()-chatLastChangeAt<4000){ chatSaveCloud(); return; }
+  /* never let a shorter cloud copy wipe a longer conversation kept here */
+  if(chatHistory.length>clean.length){ chatSaveCloud(); return; }
+  chatHistory=clean;
+  chatSaveLocal();
+  chatRenderAll();
+}
+function pushLocalChatToCloud(){
+  if(chatHistory.length) chatSaveCloud();
+}
+/* زرار «مسح المحادثة»: دوسة أولى للتأكيد، ودوسة تانية للمسح الفعلي */
+(function(){
+  var btn=document.getElementById('chatClear'); if(!btn) return;
+  var armed=false, armTimer=null;
+  function disarm(){ armed=false; btn.textContent='مسح المحادثة'; if(armTimer) clearTimeout(armTimer); armTimer=null; }
+  btn.addEventListener('click',function(){
+    if(!armed){
+      armed=true;
+      btn.textContent='متأكد؟ دوس تاني للمسح';
+      armTimer=setTimeout(disarm,3500);
+      return;
+    }
+    disarm();
+    chatHistory=[];
+    chatBox.innerHTML='';
+    chatSave();
+    addMsg(CHAT_GREETING,'bot');
+  });
+})();
 function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
 function scrollChat(){chatBox.scrollTop=chatBox.scrollHeight;}
@@ -3029,6 +3125,7 @@ function addMsg(html,who,actions){
     });
     d.appendChild(row);
   }
+  chatRecord(html,who,actions);
   chatBox.appendChild(d); scrollChat(); return d;
 }
 function chipsHtml(list,cls){return list.map(function(x){return '<span class="'+cls+'">'+x+'</span>';}).join('');}
@@ -3926,7 +4023,7 @@ SYMPTOMS.forEach(function(s){
   b.addEventListener('click',function(){sendChat('حاسس بـ'+s.label);});
   chipWrap.appendChild(b);
 });
-addMsg('<div class="cb-title">أهلاً بيك في مساعد الطيّبات</div><p>اكتب اللي حاسس بيه أو سؤالك، وهرد عليك من كلام الدكتور ضياء العوضي.</p>','bot');
+chatInit();
 </script>
 
 <script>
@@ -4562,7 +4659,7 @@ document.getElementById('copyIpayBtn').addEventListener('click',copyIpayAddress)
   function setOpen(open){
     panel.classList.toggle('open',open);
     fab.setAttribute('aria-expanded',open?'true':'false');
-    if(open&&input)setTimeout(function(){input.focus();},60);
+    if(open)setTimeout(function(){ if(typeof scrollChat==='function')scrollChat(); if(input)input.focus(); },60);
   }
   fab.addEventListener('click',function(){setOpen(!panel.classList.contains('open'));});
   closeBtn.addEventListener('click',function(){setOpen(false);});
